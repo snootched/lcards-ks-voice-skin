@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+// Font loading (a variable font at a set weight, with a fallback below Android 8) follows Hovi by Ponderosa
+// (dlarkinsponderosa/hovi-voice-skin, Apache-2.0).
 package ca.unimatrix01.lcards.voiceskin;
 
 import android.graphics.Typeface;

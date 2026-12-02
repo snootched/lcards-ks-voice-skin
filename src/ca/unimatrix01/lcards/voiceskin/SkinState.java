@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+// The appearance fields (background, textScale, reactive) are declared as in Hovi by Ponderosa
+// (dlarkinsponderosa/hovi-voice-skin, Apache-2.0).
 package ca.unimatrix01.lcards.voiceskin;
 
 /**

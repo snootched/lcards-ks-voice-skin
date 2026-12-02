@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Follows the pattern of VoiceSkinDemo in jxlarrea/kiosk-satellite-plugins (Apache-2.0).
+// Follows the pattern of VoiceSkinDemo and OverlayDemo in jxlarrea/kiosk-satellite-plugins (Apache-2.0);
+// the overlay transition helper animated() follows Hovi by Ponderosa (dlarkinsponderosa/hovi-voice-skin, Apache-2.0).
 package ca.unimatrix01.lcards.voiceskin;
 
 import java.util.ArrayList;
