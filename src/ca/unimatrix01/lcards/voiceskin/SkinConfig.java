@@ -38,6 +38,7 @@ final class SkinConfig {
         {"color_alert", "Alert", "The warning end of meters and bands."},
         {"color_listen", "Voice level: you", "The voice level and state while you speak. From dashboard is the Readings colour."},
         {"color_speak", "Voice level: assistant", "The voice level and state while the assistant speaks. From dashboard is the Readings 2 colour."},
+        {"color_speaker", "Who is talking", "The name of the person talking, when Ground Control's colour for them isn't known. From dashboard is the Accent colour."},
     };
 
     /** Setting keys per look: setting suffix -> the module kind it lists. */
@@ -55,6 +56,10 @@ final class SkinConfig {
     final String title;
     /** The LCARdS device name of this kiosk's dashboard; empty: the kiosk's own name. */
     final String lcardsDevice;
+    /** Show who is talking (Ground Control Voice Match). */
+    final boolean speakerShow;
+    /** The Speaker sensor's entity id; empty: sensor.<kiosk name>_speaker. */
+    final String speakerSensor;
     /** Per COLOURS entry: -1 from the dashboard, 0..7 a dashboard role, or CUSTOM_SOURCE with the colour in custom[]. */
     final int[] colourSource = new int[COLOURS.length];
     final int[] custom = new int[COLOURS.length];
@@ -74,6 +79,9 @@ final class SkinConfig {
         title = t instanceof String && !((String) t).trim().isEmpty() ? ((String) t).trim().toUpperCase() : DEFAULT_TITLE;
         Object d = settings.get("lcards_device");
         lcardsDevice = d instanceof String ? ((String) d).trim() : "";
+        speakerShow = !Boolean.FALSE.equals(settings.get("speaker_show"));
+        Object ss = settings.get("speaker_sensor");
+        speakerSensor = ss instanceof String ? ((String) ss).trim() : "";
         for (int i = 0; i < COLOURS.length; i++) {
             colourSource[i] = -1;
             Object v = settings.get(COLOURS[i][0]);
@@ -111,7 +119,7 @@ final class SkinConfig {
             out[i] = src == CUSTOM_SOURCE ? custom[i] : src >= 0 ? base[src] : base[i];
         }
         lastIn = dashboard;
-        lastOut = new Palette(out[0], out[1], out[2], out[3], out[4], out[5], out[6], out[7], out[8], out[9]);
+        lastOut = new Palette(out[0], out[1], out[2], out[3], out[4], out[5], out[6], out[7], out[8], out[9], out[10]);
         return lastOut;
     }
 

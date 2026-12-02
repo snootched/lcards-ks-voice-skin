@@ -113,7 +113,7 @@ public final class SkinConfigTest {
         }
         Palette dash = new Palette(1, 2, 3, 4, 5, 6, 7, 8);
         Palette same = SkinConfig.DEFAULT.colours(dash);
-        assert java.util.Arrays.equals(same.values(), new int[] {1, 2, 3, 4, 5, 6, 7, 8, 5, 6}) : "defaults follow the dashboard";
+        assert java.util.Arrays.equals(same.values(), new int[] {1, 2, 3, 4, 5, 6, 7, 8, 5, 6, 4}) : "defaults follow the dashboard";
         Map<String, Object> cs = new HashMap<>();
         cs.put("color_speak", "Readings");
         cs.put("color_frame", "Custom");

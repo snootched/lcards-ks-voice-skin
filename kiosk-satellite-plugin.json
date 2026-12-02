@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "lcards-voice-skin",
   "name": "LCARdS Voice Skin",
-  "version": "2026.12.0-dev.1",
+  "version": "2026.12.0-dev.2",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
@@ -240,6 +240,26 @@
       ],
       "group": "Docked",
       "description": "How the answer is shown."
+    },
+    {
+      "key": "speaker_show",
+      "type": "boolean",
+      "title": "Show who is talking",
+      "default": true,
+      "group": "Who is talking",
+      "description": "Puts the name of the person talking with the command, as Kiosk Satellite's own overlay does. Needs Kiosk Satellite Ground Control with Voice Match. The name is in Ground Control's colour for the person when Kiosk Satellite gives one, otherwise in the Who is talking colour."
+    },
+    {
+      "key": "speaker_sensor",
+      "type": "entity",
+      "title": "Speaker sensor",
+      "default": "",
+      "group": "Who is talking",
+      "description": "The kiosk's Speaker sensor, which Voice Match fills with the name of the person talking. Leave it empty for sensor.<kiosk name>_speaker, the usual id.",
+      "visibleWhen": {
+        "key": "speaker_show",
+        "equals": true
+      }
     },
     {
       "key": "lcards_device",
@@ -566,6 +586,38 @@
       "description": "The fixed colour used when Voice level: assistant is Custom.",
       "visibleWhen": {
         "key": "color_speak",
+        "equals": "Custom"
+      }
+    },
+    {
+      "key": "color_speaker",
+      "type": "select",
+      "title": "Who is talking",
+      "default": "From dashboard",
+      "options": [
+        "From dashboard",
+        "Frame",
+        "Frame 2",
+        "Inactive",
+        "Accent",
+        "Readings",
+        "Readings 2",
+        "Text",
+        "Alert",
+        "Custom"
+      ],
+      "group": "Colours",
+      "description": "The name of the person talking, when Ground Control's colour for them isn't known. From dashboard is the Accent colour. From dashboard follows the dashboard's theme and alert mode; another name takes that dashboard colour; Custom is a fixed colour."
+    },
+    {
+      "key": "color_speaker_custom",
+      "type": "color",
+      "title": "Who is talking: custom colour",
+      "default": "#FFB399",
+      "group": "Colours",
+      "description": "The fixed colour used when Who is talking is Custom.",
+      "visibleWhen": {
+        "key": "color_speaker",
         "equals": "Custom"
       }
     }

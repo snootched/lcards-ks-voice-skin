@@ -24,6 +24,10 @@ final class SkinState {
     volatile Float background;
     volatile float textScale = 1;
     volatile boolean reactive = true;
+    /** Who is talking (Ground Control Voice Match), empty when nobody known; see SpeakerLink. */
+    volatile String speaker = "";
+    /** Ground Control's colour for the speaker, or null to use the Speaker colour role. */
+    volatile Integer speakerColor;
     /** The plugin settings (look, presets, slots). */
     volatile SkinConfig config = SkinConfig.DEFAULT;
     /** The colours drawn now. */
@@ -49,6 +53,8 @@ final class SkinState {
         background = null;
         textScale = 1;
         reactive = true;
+        speaker = "";
+        speakerColor = null;
         palette = Palette.DEFAULT;
         listener = null;
         log = null;

@@ -126,6 +126,9 @@ final class LcarsSkinView extends View {
         s.tools = state.tools;
         s.sc = state.textScale;
         s.bg = state.background != null ? state.background : 0.86f;
+        s.speaker = state.speaker;
+        Integer spoke = state.speakerColor;
+        s.speakerColor = spoke != null ? spoke : 0;
     }
 
     private void draw(Canvas canvas, long now) {
@@ -141,6 +144,7 @@ final class LcarsSkinView extends View {
         Palette p = config.colours(state.palette);
         canvas.save();
         canvas.scale(d, d);
+        turn.nameOnState = f.slots.get("command") == null; // no command place: the state names the speaker
         f.draw(canvas, w, h, turn, p, options);
         for (Map.Entry<String, Frames.Slot> e : f.slots.entrySet()) {
             Frames.Slot sl = e.getValue();

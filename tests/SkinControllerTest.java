@@ -14,7 +14,13 @@ public final class SkinControllerTest {
         final Map<String, OverlaySpec> overlays = new HashMap<>();
         int shows;
         final Map<String, Integer> commandCount = new HashMap<>();
-        public synchronized void executeCommand(String command, Map<String, Object> arguments, CommandCallback callback) { reads.put(command, callback); commandCount.merge(command, 1, Integer::sum); }
+        final Map<String, List<CommandCallback>> pending = new HashMap<>();
+        public synchronized void executeCommand(String command, Map<String, Object> arguments, CommandCallback callback) { reads.put(command, callback); commandCount.merge(command, 1, Integer::sum); pending.computeIfAbsent(command, k -> new ArrayList<>()).add(callback); }
+        /** Answers every read of this command still waiting. */
+        synchronized void answer(String command, boolean ok, Object data, String error) {
+            List<CommandCallback> waiting = pending.remove(command);
+            if (waiting != null) for (CommandCallback cb : waiting) cb.onResult(ok, data, error);
+        }
         public void subscribe(String event) { subscriptions.add(event); }
         public void unsubscribe(String event) { subscriptions.remove(event); }
         public void showOverlay(String key, OverlaySpec spec, OverlayFactory factory) { assert key.matches("[a-z][a-z0-9_]{0,39}") : key; overlays.put(key, spec); shows++; }
@@ -90,6 +96,7 @@ public final class SkinControllerTest {
         assert skin.drawn() == null && "idle".equals(skin.state.voiceState);
         palette();
         retries();
+        speaker();
         System.out.println("SkinControllerTest passed");
     }
 
@@ -108,7 +115,7 @@ public final class SkinControllerTest {
         skin.onEvent("ks.voice.skin", map("selected", true));
         assert "lcards/subscribe".equals(host.haSubs.get(PaletteLink.KEY).get("type"));
         // No name set: the kiosk's own name is asked for, then the palette read by it.
-        host.reads.get("getDeviceInfo").onResult(true, map("name", "Kitchen"), null);
+        host.answer("getDeviceInfo", true, map("name", "Kitchen"), null);
         assert host.haCalls.size() == 1 && "lcards/palette/get".equals(host.haCalls.get(0).get("type")) && "Kitchen".equals(host.haCalls.get(0).get("device_name"));
         int[] told = {0};
         skin.state.listener = () -> told[0]++;
@@ -157,20 +164,20 @@ public final class SkinControllerTest {
         try {
             Host host = new Host();
             SkinController skin = new SkinController();
-            skin.configure(SkinConfig.from(map()));
+            skin.configure(SkinConfig.from(map("speaker_show", false)));
             skin.start(host);
             skin.onEvent("ks.voice.skin", map("selected", true));
             // The subscription and the kiosk name both fail.
             synchronized (host) {
                 assert host.subResults.size() == 1 && host.commandCount.get("getDeviceInfo") == 1;
                 host.subResults.get(0).onResult(false, null, "not connected");
-                host.reads.get("getDeviceInfo").onResult(false, null, "not connected");
+                host.answer("getDeviceInfo", false, null, "not connected");
             }
             sleep(200);
             synchronized (host) {
                 assert host.subResults.size() == 2 : "subscription tried again";
                 assert host.commandCount.get("getDeviceInfo") == 2 : "name asked again";
-                host.reads.get("getDeviceInfo").onResult(true, map("name", "Kitchen"), null);
+                host.answer("getDeviceInfo", true, map("name", "Kitchen"), null);
                 assert host.haCalls.size() == 1;
                 host.haResults.get(0).onResult(true, paletteResult("#112233"), null);
             }
@@ -202,5 +209,56 @@ public final class SkinControllerTest {
         } finally {
             PaletteLink.RETRY_MS = saved;
         }
+    }
+
+    static Map<String, Object> sensor(String state, Object color) {
+        return map("entityId", "sensor.tab_a9_speaker", "status", "available", "state", state, "attributes", color == null ? map() : map("color", color));
+    }
+
+    /** Who is talking: the Speaker sensor during a turn, cleared at the next turn; voice.text wins; settings. */
+    static void speaker() {
+        Host host = new Host();
+        SkinController skin = new SkinController();
+        skin.configure(SkinConfig.from(map()));
+        skin.start(host);
+        skin.onEvent("ks.voice.skin", map("selected", true));
+        host.answer("getDeviceInfo", true, map("name", "Tab A9+"), null);
+        String feed = "ha.entity.sensor.tab_a9_speaker", event = "ks." + feed;
+        assert host.subscriptions.contains(feed) : "sensor followed by the kiosk's name";
+        // The sensor's old value while idle is not this turn's speaker.
+        skin.onEvent(event, sensor("Leo", null));
+        assert skin.state.speaker.isEmpty();
+        // A turn: emptied when the command starts, then named, with Ground Control's colour.
+        skin.onEvent("ks.voice.state", map("state", "listening"));
+        skin.onEvent(event, sensor("", null));
+        skin.onEvent(event, sensor("Ana", "#e8a33d"));
+        assert "Ana".equals(skin.state.speaker) && skin.state.speakerColor == 0xFFE8A33D;
+        skin.onEvent("ks.voice.state", map("state", "processing"));
+        assert "Ana".equals(skin.state.speaker) : "kept through the turn";
+        // The next turn starts with nobody named; no colour means the Speaker colour role.
+        skin.onEvent("ks.voice.state", map("state", "listening"));
+        assert skin.state.speaker.isEmpty();
+        skin.onEvent(event, sensor("Leo", null));
+        assert "Leo".equals(skin.state.speaker) && skin.state.speakerColor == null;
+        // A speaker in voice.text (a future Kiosk Satellite) wins over the sensor.
+        skin.onEvent("ks.voice.text", map("command", "Lights on", "answer", "", "speaker", map("name", "Mia", "color", "#3366ff")));
+        skin.onEvent(event, sensor("Leo", null));
+        assert "Mia".equals(skin.state.speaker) && skin.state.speakerColor == 0xFF3366FF;
+        // A sensor set by hand is followed instead; one that isn't a sensor is refused.
+        skin.configure(SkinConfig.from(map("speaker_sensor", "sensor.kitchen_speaker")));
+        assert !host.subscriptions.contains(feed) && host.subscriptions.contains("ha.entity.sensor.kitchen_speaker");
+        skin.configure(SkinConfig.from(map("speaker_sensor", "light.kitchen")));
+        assert !host.subscriptions.contains("ha.entity.sensor.kitchen_speaker") && !host.subscriptions.contains("ha.entity.light.kitchen");
+        // Show who is talking off: nothing followed, nothing shown.
+        skin.configure(SkinConfig.from(map("speaker_show", false)));
+        assert skin.state.speaker.isEmpty() && host.subscriptions.stream().noneMatch(e -> e.startsWith("ha.entity."));
+        assert SpeakerLink.sensorFor("TabA9Plus").equals("sensor.taba9plus_speaker") && SpeakerLink.sensorFor("  ") == null;
+        // Another skin picked: the sensor is let go.
+        skin.configure(SkinConfig.from(map()));
+        host.answer("getDeviceInfo", true, map("name", "Tab A9+"), null);
+        assert host.subscriptions.contains(feed);
+        skin.onEvent("ks.voice.skin", map("selected", false));
+        assert !host.subscriptions.contains(feed);
+        System.out.println("speaker passed");
     }
 }

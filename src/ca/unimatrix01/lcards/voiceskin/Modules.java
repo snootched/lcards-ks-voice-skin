@@ -252,7 +252,8 @@ final class Modules {
         add(STATE, "pair", "Word pair", (c, b, s, p) -> {
             Kit.rect(c, b.x, b.y, 6, b.h, "idle".equals(s.state) ? p.dark : p.text);
             float size = Math.min(b.h * 0.42f, 40);
-            Kit.text(c, "COMM LINK", b.x + 16, b.y + size * 0.85f, size * 0.7f, p.structure, Kit.LEFT, 400, b.w - 20);
+            boolean who = s.nameOnState && !s.speaker.isEmpty(); // a frame without a command place names the speaker here
+            Kit.text(c, who ? s.speaker.toUpperCase() : "COMM LINK", b.x + 16, b.y + size * 0.85f, size * 0.7f, who ? s.speakerColour(p) : p.structure, Kit.LEFT, who ? 500 : 400, b.w - 20);
             Kit.text(c, word(s.state), b.x + 16, b.y + size * 0.85f + size * 1.05f, size,
                 blinkOn(s) ? ("idle".equals(s.state) ? p.structure2 : p.emphasis) : p.structure2, Kit.LEFT, 400, b.w - 20);
         });
@@ -281,7 +282,8 @@ final class Modules {
         add(STATE, "header", "Square and word", (c, b, s, p) -> {
             int col = "idle".equals(s.state) ? p.structure2 : processing(s) ? (blinkOn(s) ? p.emphasis : p.structure2) : "listening".equals(s.state) ? p.listen : p.speak;
             String w = word(s.state);
-            float per = Kit.measure(w, 100, 400) / 100;
+            String who = s.nameOnState && !s.speaker.isEmpty() ? s.speaker.toUpperCase() + " › " : ""; // the speaker, in a frame without a command place
+            float per = Kit.measure(who + w, 100, 400) / 100;
             float side = Math.min(b.h * 0.7f, 44), sideSize = Math.min(side, (b.w - side * 0.5f) / per);
             if (b.h > b.w * 0.6f && sideSize < side * 0.75f) {
                 float bar = Math.min(10, b.h * 0.15f), size = Math.min(b.h * 0.5f, b.w / per);
@@ -291,13 +293,19 @@ final class Modules {
             }
             float q = Math.min(sideSize * 0.72f, b.h * 0.5f), gap = Math.max(6, q * 0.4f), y = b.y + (b.h + sideSize * 0.7f) / 2;
             Kit.rect(c, b.x, y - q, q, q, col);
-            Kit.text(c, w, b.x + q + gap, y, sideSize, col, Kit.LEFT, 400, b.w - q - gap);
+            float wx = b.x + q + gap;
+            if (!who.isEmpty()) {
+                Kit.text(c, who, wx, y, sideSize, s.speakerColour(p), Kit.LEFT, 400, b.x + b.w - wx);
+                wx += Kit.measure(who, sideSize, 400);
+            }
+            Kit.text(c, w, wx, y, sideSize, col, Kit.LEFT, 400, b.x + b.w - wx);
         });
         // Pill (classic end cap) holding the word
         add(STATE, "pill", "Pill", (c, b, s, p) -> {
             float h = Math.min(b.h, 60), y = b.y + (b.h - h) / 2;
             Kit.pill(c, b.x, y, b.w, h, "idle".equals(s.state) ? p.structure2 : blinkOn(s) ? p.emphasis : p.structure, true, false);
-            Kit.text(c, word(s.state), b.x + b.w - 10, y + h - 10, Math.min(24, h * 0.42f), Kit.BLACK, Kit.RIGHT, 500, b.w - h / 2 - 14);
+            String who = s.nameOnState && !s.speaker.isEmpty() ? s.speaker.toUpperCase() + " › " : "";
+            Kit.text(c, who + word(s.state), b.x + b.w - 10, y + h - 10, Math.min(24, h * 0.42f), Kit.BLACK, Kit.RIGHT, 500, b.w - h / 2 - 14);
         });
 
         // ======================= ANSWER =======================
@@ -351,8 +359,17 @@ final class Modules {
             Kit.rect(c, b.x + b.w - 14, y, 14, h, has ? p.data : p.dark);
             Kit.rect(c, b.x + 8, y + 8, 6, 6, Kit.BLACK);
             if (!has) return;
+            float tab = 0;
+            if (!s.speaker.isEmpty()) { // who is talking: a tab in their colour at the start of the bar
+                float ns = Math.min(h * 0.5f, 22 * s.sc);
+                String name = s.speaker.toUpperCase();
+                tab = Math.min(Kit.measure(name, ns, 500) + 28, b.w * 0.4f);
+                Kit.rect(c, b.x, y, tab, h, s.speakerColour(p));
+                Kit.text(c, name, b.x + 12, y + h * 0.5f + ns * 0.36f, ns, Kit.BLACK, Kit.LEFT, 500, tab - 18);
+                tab += 6;
+            }
             // one line: shrink to fit down to 70%, then keep the end of the command after an ellipsis
-            float full = Math.min(h * 0.55f, 26 * s.sc), room = b.w - 50, size = full;
+            float full = Math.min(h * 0.55f, 26 * s.sc), room = b.w - 50 - tab, size = full;
             String str = s.cmd.toUpperCase();
             float w = Kit.measure(str, size, 400);
             if (w > room) size = Math.max(full * 0.7f, full * room / w);
@@ -363,17 +380,26 @@ final class Modules {
         add(COMMAND, "line", "Line", (c, b, s, p) -> {
             if (s.cmd.isEmpty()) return;
             float size = cmdSize(b, s) * 0.8f;
-            List<String> lines = Kit.wrap(s.cmd.toUpperCase(), b.w - 22, size, 400);
-            Kit.rect(c, b.x, b.y + size * 0.2f, 8, size * 0.8f, p.emphasis);
+            boolean who = !s.speaker.isEmpty();
+            Kit.rect(c, b.x, b.y + size * 0.2f, 8, size * 0.8f, who ? s.speakerColour(p) : p.emphasis);
+            float name = 0; // who is talking, before the command in their colour
+            if (who) {
+                String n = s.speaker.toUpperCase() + " ›";
+                name = Kit.measure(n, size, 500) + size * 0.4f;
+                Kit.text(c, n, b.x + 18, b.y + size, size, s.speakerColour(p), Kit.LEFT, 500, b.w - 18);
+            }
+            List<String> lines = Kit.wrap(s.cmd.toUpperCase(), b.w - 22 - name, size, 400);
             int fit = Math.max(1, (int) Math.floor(b.h / (size * 1.2f)));
-            for (int i = 0; i < Math.min(fit, lines.size()); i++) Kit.text(c, lines.get(i), b.x + 18, b.y + size * (1 + i * 1.2f), size, p.emphasis, Kit.LEFT);
+            for (int i = 0; i < Math.min(fit, lines.size()); i++) Kit.text(c, lines.get(i), b.x + 18 + name, b.y + size * (1 + i * 1.2f), size, p.emphasis, Kit.LEFT);
         });
         // A label over the command, as in the word-pair state
         add(COMMAND, "pair", "Label and command", (c, b, s, p) -> {
             if (s.cmd.isEmpty()) return;
             float size = cmdSize(b, s);
             Kit.rect(c, b.x, b.y, 4, b.h, p.structure2);
-            Kit.text(c, "COMMAND", b.x + 12, b.y + size * 0.6f, size * 0.55f, p.structure2, Kit.LEFT);
+            // The label names who is talking, in their colour, when Kiosk Satellite knows
+            boolean who = !s.speaker.isEmpty();
+            Kit.text(c, who ? s.speaker.toUpperCase() : "COMMAND", b.x + 12, b.y + size * 0.6f, size * 0.55f, who ? s.speakerColour(p) : p.structure2, Kit.LEFT, who ? 500 : 400, b.w - 14);
             List<String> lines = Kit.wrap(s.cmd, b.w - 14, size, 400);
             int fit = Math.max(1, (int) Math.floor((b.h - size * 0.8f) / (size * 1.15f)));
             for (int i = 0; i < Math.min(fit, lines.size()); i++) {

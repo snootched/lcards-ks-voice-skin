@@ -28,6 +28,7 @@ final class SkinController {
 
     final SkinState state = new SkinState();
     final PaletteLink palette = new PaletteLink(state);
+    final SpeakerLink speaker = new SpeakerLink(state);
     private PluginHost host;
     private int generation;
     private boolean selected;
@@ -44,6 +45,7 @@ final class SkinController {
         this.host = host;
         state.log = host::log;
         palette.attach(host);
+        speaker.attach(host);
         int current = ++generation;
         try {
             host.subscribe("voice.skin");
@@ -71,6 +73,7 @@ final class SkinController {
         if (host == null || selected == following) return;
         following = selected;
         palette.setActive(following);
+        speaker.setActive(following);
         int current = generation;
         for (String event : EVENTS) {
             try {
@@ -99,7 +102,7 @@ final class SkinController {
 
     synchronized void onEvent(String event, Map<String, Object> payload) {
         if (host == null) return;
-        if (palette.onEvent(event, payload)) return;
+        if (palette.onEvent(event, payload) || speaker.onEvent(event, payload)) return;
         switch (event) {
             case "ks.voice.skin":
                 selected = Boolean.TRUE.equals(payload.get("selected"));
@@ -112,6 +115,7 @@ final class SkinController {
             case "ks.voice.state":
                 stateHeard = true;
                 state.voiceState = payload.get("state") instanceof String ? (String) payload.get("state") : "idle";
+                speaker.onVoiceState(state.voiceState);
                 return;
             case "ks.voice.level":
                 Object value = payload.get("level");
@@ -136,6 +140,7 @@ final class SkinController {
     void configure(SkinConfig config) {
         state.config = config;
         palette.configure(config.lcardsDevice);
+        speaker.configure(config.speakerShow, config.speakerSensor);
         state.changed();
     }
 
@@ -156,6 +161,7 @@ final class SkinController {
         state.tools = Collections.unmodifiableList(lines);
         state.announcement = Boolean.TRUE.equals(text.get("announcement"));
         state.streaming = text.get("streaming") instanceof Boolean ? (Boolean) text.get("streaming") : null;
+        speaker.onVoiceText(text);
         state.changed();
     }
 
@@ -185,6 +191,7 @@ final class SkinController {
     /** No host calls here: the host is revoked before stop(). */
     synchronized void stop() {
         palette.stop();
+        speaker.stop();
         host = null;
         generation++;
         selected = skinHeard = stateHeard = appearanceHeard = following = false;
