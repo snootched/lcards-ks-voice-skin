@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LCARdS Voice Skin: frames</title>
+<!-- Frames with slots: pick a frame, then a module style per slot (only the kinds the slot accepts). -->
+<style>
+  @font-face { font-family: 'Antonio'; src: url('../assets/fonts/Antonio-wght.ttf') format('truetype'); font-weight: 100 700; }
+  body { margin: 0; background: #1b1d22; color: #ccc; font: 13px system-ui, sans-serif; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 8px 14px; background: #111; align-items: end; }
+  .bar label { display: flex; flex-direction: column; gap: 3px; }
+  #top { position: sticky; top: 0; z-index: 2; }
+  #slots { background: #16181c; }
+  #views { display: flex; flex-wrap: wrap; gap: 18px; padding: 16px; }
+  figure { margin: 0; } figcaption { padding: 4px 0; color: #aaa; }
+  canvas { display: block; background: #3a4a5a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='20' height='20' fill='%23445566'/%3E%3C/svg%3E"); }
+  .slotname { color: #8ab; }
+</style>
+</head>
+<body>
+<div id="top">
+<div class="bar">
+  <label>View <select id="mode"><option value="single">One frame</option><option value="full">All full frames</option><option value="docked">All docked frames</option><option value="screens">One frame, every screen</option><option value="presets">All presets</option></select></label>
+  <label>Preset <select id="preset"><option value="">(custom)</option></select></label>
+  <label>Frame <select id="frame"></select></label>
+  <label>Screen <select id="screen">
+    <option value="1005x600">Tab A9+ landscape 1005×600 dp</option><option value="600x1005">Tab A9+ portrait 600×1005 dp</option>
+    <option value="1280x800">10" tablet 1280×800 dp</option><option value="960x480">Echo Show 5 960×480 dp</option></select></label>
+  <label>Theme <select id="theme"><option value="picard">Picard I</option><option value="classic">Classic</option><option value="tng">TNG</option><option value="lcards">LCARdS default</option></select></label>
+  <label>Alert <select id="alert"><option value="">none</option><option value="red">red</option><option value="yellow">yellow</option><option value="blue">blue</option></select></label>
+  <label>State <select id="state"><option>listening</option><option>processing</option><option selected>responding</option><option>idle</option><option>announcement</option></select></label>
+  <label><span><input id="cycle" type="checkbox" checked> Cycle a turn</span></label>
+  <label>Text <select id="text"><option value="short">short</option><option value="long" selected>long answer</option><option value="none">conversation off</option></select></label>
+  <label>Text scale <input id="sc" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+  <label>Title <input id="title" value="VOICE INTERFACE" size="14"></label>
+  <label>Zoom <input id="zoom" type="range" min="0.3" max="1" step="0.05" value="0.85"></label>
+</div>
+<div class="bar" id="slots"></div>
+</div>
+<div id="views"></div>
+<script type="module">
+import { palette } from './kit.js';
+import { LEVEL, STATE, ANSWER, COMMAND, TOOLS } from './modules.js';
+import { FRAMES } from './frames.js';
+import { PRESETS } from './presets.js';
+const REG = { LEVEL, STATE, ANSWER, COMMAND, TOOLS };
+const $ = (id) => document.getElementById(id);
+$('frame').innerHTML = Object.entries(FRAMES).map(([k, f]) => `<option value="${k}">${f.look === 'full' ? 'Full' : 'Docked'} · ${f.era} · ${f.name}</option>`).join('');
+const picks = {}; // frame -> slot -> module key
+$('preset').innerHTML += Object.entries(PRESETS).map(([k, pr]) => `<option value="${k}">${FRAMES[pr.frame].era} · ${pr.name}</option>`).join('');
+$('preset').addEventListener('change', () => {
+  const pr = PRESETS[$('preset').value]; if (!pr) return;
+  $('frame').value = pr.frame; picks[pr.frame] = { ...pr.slots }; if ($('mode').value === 'full' || $('mode').value === 'docked') $('mode').value = 'single';
+  build();
+});
+function slotControls() {
+  const key = $('frame').value, f = FRAMES[key], g = f.layout(1005, 600);
+  picks[key] ??= {};
+  $('slots').innerHTML = Object.entries(g.slots).filter(([, sl]) => sl).map(([name, sl]) => {
+    const opts = sl.kinds.flatMap((k) => Object.entries(REG[k]).map(([mk, m]) => `<option value="${mk}" ${(picks[key][name] ?? sl.def) === mk ? 'selected' : ''}>${m.title}</option>`)).join('');
+    return `<label><span class="slotname">${name}${sl.optional ? ' (optional)' : ''}</span><select data-slot="${name}">${opts}${sl.optional ? '<option value="">(hidden)</option>' : ''}</select></label>`;
+  }).join('') + `<label><span class="slotname">decoration</span><select id="decor"><option value="on">numbers on</option><option value="off">numbers off</option></select></label>`;
+  $('slots').querySelectorAll('select[data-slot]').forEach((sel) => sel.addEventListener('change', () => { picks[key][sel.dataset.slot] = sel.value; $('preset').value = ''; }));
+}
+let cells = [];
+function build() {
+  slotControls();
+  const v = $('views'); v.innerHTML = ''; cells = [];
+  const mode = $('mode').value, screens = [...$('screen').options].map((o) => o.value);
+  const list = mode === 'single' ? [[$('frame').value, $('screen').value]]
+    : mode === 'screens' ? screens.map((sz) => [$('frame').value, sz])
+    : mode === 'presets' ? Object.values(PRESETS).map((pr) => [pr.frame, $('screen').value, pr])
+    : Object.keys(FRAMES).filter((k) => FRAMES[k].look === mode).map((k) => [k, $('screen').value]);
+  for (const [key, sz, pr] of list) {
+    const f = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+    cap.textContent = `${pr ? pr.name + ' (' + FRAMES[key].name + ')' : FRAMES[key].era + ' · ' + FRAMES[key].name} · ${sz} dp`; f.append(cv, cap); v.append(f); cells.push([key, sz, cv, pr?.slots]);
+  }
+}
+['mode', 'screen'].forEach((id) => $(id).addEventListener('change', build));
+$('frame').addEventListener('change', () => { $('preset').value = ''; build(); }); build();
+
+const TEXT = {
+  short: { cmd: 'Turn on the kitchen lights', ans: 'The kitchen lights are on.', tools: ['Turned on Kitchen'] },
+  long: { cmd: 'What is the weather like this week and do I need to water the garden', ans: 'This week starts mild at 14 degrees with light rain on Tuesday and Wednesday, about 12 millimetres in total. Thursday clears up and the weekend reaches 19 degrees, dry and sunny. With the rain midweek the garden should be fine until Friday; I would water on Saturday morning. Would you like a reminder?', tools: ['Read weather.home forecast', 'Read sensor.garden_moisture', 'Looked up the calendar'] },
+  none: { cmd: '', ans: '', tools: [] },
+};
+const hist = []; let lvl = 0, avg = 0, last = performance.now(); const start = last; let lastState = '', since0 = 0;
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now; const t = (now - start) / 1000;
+  let state = $('state').value;
+  if ($('cycle').checked) { const ph = t % 22; state = ph < 4 ? 'listening' : ph < 8 ? 'processing' : ph < 19 ? 'responding' : 'idle'; }
+  if (state !== lastState) { lastState = state; since0 = t; }
+  const talking = state === 'listening' || state === 'responding' || state === 'announcement';
+  const raw = talking ? Math.max(0, 0.32 + 0.3 * Math.sin(t * 7) * Math.sin(t * 2.3) + 0.14 * Math.sin(t * 17)) : 0;
+  lvl += (raw - lvl) * Math.min(1, dt * 18); avg += (lvl - avg) * Math.min(1, dt * 2); hist.push(lvl); if (hist.length > 600) hist.shift();
+  const txt = TEXT[$('text').value], since = t - since0;
+  const streaming = state === 'responding' && since * 30 < txt.ans.length;
+  const s = {
+    t, dt, state, lvl, avg, hist, bg: 0.86, sc: +$('sc').value, streaming,
+    cmd: state === 'announcement' ? '' : (state === 'listening' ? txt.cmd.slice(0, Math.floor(since * 18)) : txt.cmd),
+    ans: state === 'listening' || state === 'processing' ? '' : state === 'responding' ? txt.ans.slice(0, Math.floor(since * 30)) : txt.ans,
+    tools: state === 'listening' ? [] : state === 'processing' ? txt.tools.slice(0, Math.floor(since / 1.2)) : txt.tools,
+  };
+  const p = palette($('theme').value, $('alert').value), o = { title: $('title').value, decor: ($('decor')?.value ?? 'on') === 'on' };
+  const zoom = +$('zoom').value * ($('mode').value === 'single' ? 1 : 0.6);
+  for (const [key, sz, cv, cellPicks] of cells) {
+    const [W, H] = sz.split('x').map(Number), dpr = 2 * zoom;
+    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W * zoom + 'px'; cv.style.height = H * zoom + 'px'; }
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const f = FRAMES[key], g = f.layout(W, H, o);
+    try {
+      f.draw(c, W, H, s, p, g, o);
+      for (const [name, sl] of Object.entries(g.slots)) {
+        if (!sl) continue;
+        const pick = (cellPicks ?? picks[key])?.[name] ?? sl.def; if (!pick) continue;
+        const mod = sl.kinds.map((k) => REG[k][pick]).find(Boolean); if (!mod) continue;
+        c.save(); c.beginPath(); c.rect(sl.x, sl.y, sl.w, sl.h); c.clip(); mod.draw(c, sl, s, p); c.restore();
+      }
+    } catch (e) { console.error(key, e); }
+  }
+  requestAnimationFrame(frame);
+}
+document.fonts.load('20px Antonio').finally(() => requestAnimationFrame(frame));
+</script>
+</body>
+</html>

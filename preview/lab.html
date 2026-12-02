@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LCARdS Voice Skin: module lab</title>
+<!-- Module lab: each module style on its own, at three slot sizes, in the state picked.
+     Critique one kind at a time; frames and presets come after. -->
+<style>
+  @font-face { font-family: 'Antonio'; src: url('../assets/fonts/Antonio-wght.ttf') format('truetype'); font-weight: 100 700; }
+  body { margin: 0; background: #1b1d22; color: #ccc; font: 13px system-ui, sans-serif; }
+  #bar { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 10px 14px; background: #111; position: sticky; top: 0; z-index: 2; align-items: end; }
+  #bar label { display: flex; flex-direction: column; gap: 3px; }
+  .row { display: flex; gap: 16px; align-items: flex-start; padding: 12px 16px; border-bottom: 1px solid #2a2d33; }
+  .meta { width: 190px; flex: none; }
+  .meta b { display: block; color: #eee; font-size: 14px; margin-bottom: 4px; }
+  .meta small { color: #888; }
+  canvas { display: block; background: #000; }
+  figure { margin: 0; } figcaption { color: #777; font-size: 11px; padding-top: 3px; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <label>Kind <select id="kind"><option value="LEVEL">Level</option><option value="STATE">State</option><option value="TEXT">Text</option></select></label>
+  <label>Text <select id="text"><option value="short">short</option><option value="long" selected>long answer</option><option value="none">conversation off</option></select></label>
+  <label>Text scale <input id="sc" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+  <label>Theme <select id="theme"><option value="picard">Picard I</option><option value="classic">Classic</option><option value="tng">TNG</option><option value="lcards">LCARdS default</option></select></label>
+  <label>Alert <select id="alert"><option value="">none</option><option value="red">red</option><option value="yellow">yellow</option><option value="blue">blue</option></select></label>
+  <label>State <select id="state"><option>listening</option><option>processing</option><option>responding</option><option>idle</option><option>announcement</option></select></label>
+  <label><span><input id="cycle" type="checkbox"> Cycle states (listening, processing, responding, idle)</span></label>
+</div>
+<div id="rows"></div>
+<script type="module">
+import { palette } from './kit.js';
+import { LEVEL, STATE, ANSWER, COMMAND, TOOLS } from './modules.js';
+const KINDS = { LEVEL, STATE, TEXT: { ...ANSWER, ...COMMAND, ...TOOLS } };
+const GROUP = (mod) => (Object.values(ANSWER).includes(mod) ? 'ANSWER' : Object.values(COMMAND).includes(mod) ? 'COMMAND' : 'TOOLS');
+// slot size classes (dp): band = wide and short, panel = medium, block = narrow column
+const TEXT_SIZES = { ANSWER: [['panel 560×260', 560, 260], ['band 620×90', 620, 90], ['column 280×340', 280, 340]], COMMAND: [['band 560×56', 560, 56], ['panel 380×100', 380, 100], ['block 240×130', 240, 130]], TOOLS: [['panel 380×160', 380, 160], ['band 560×56', 560, 56], ['block 220×220', 220, 220]] };
+const SIZES = { LEVEL: [['band 620×90', 620, 90], ['panel 420×220', 420, 220], ['block 150×260', 150, 260]], STATE: [['band 360×60', 360, 60], ['panel 220×120', 220, 120], ['block 140×200', 140, 200]] };
+const $ = (id) => document.getElementById(id);
+let cells = [];
+function build() {
+  const rows = $('rows'); rows.innerHTML = ''; cells = [];
+  const kind = $('kind').value;
+  for (const [key, mod] of Object.entries(KINDS[kind])) {
+    const row = document.createElement('div'); row.className = 'row';
+    row.innerHTML = `<div class="meta"><b>${mod.title}</b><small>${key}</small></div>`;
+    for (const [name, w, h] of (kind === 'TEXT' ? TEXT_SIZES[GROUP(mod)] : SIZES[kind])) {
+      const f = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+      cv.width = w * 2; cv.height = h * 2; cv.style.width = w + 'px'; cv.style.height = h + 'px'; cap.textContent = name; f.append(cv, cap); row.append(f);
+      cells.push([mod, cv, w, h]);
+    }
+    rows.append(row);
+  }
+}
+$('kind').addEventListener('change', build); build();
+const hist = []; let lvl = 0, avg = 0, last = performance.now(); const start = last;
+const TEXT = {
+  short: { cmd: 'Turn on the kitchen lights', ans: 'The kitchen lights are on.', tools: ['Turned on Kitchen'] },
+  long: { cmd: 'What is the weather like this week and do I need to water the garden', ans: 'This week starts mild at 14 degrees with light rain on Tuesday and Wednesday, about 12 millimetres in total. Thursday clears up and the weekend reaches 19 degrees, dry and sunny. With the rain midweek the garden should be fine until Friday; I would water on Saturday morning. Would you like a reminder?', tools: ['Read weather.home forecast', 'Read sensor.garden_moisture', 'Looked up the calendar'] },
+  none: { cmd: '', ans: '', tools: [] },
+};
+let stateSince = 0, lastState = '';
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now; const t = (now - start) / 1000;
+  let state = $('state').value;
+  if ($('cycle').checked) state = ['listening', 'processing', 'responding', 'idle'][Math.floor(t / 3) % 4];
+  const talking = state === 'listening' || state === 'responding' || state === 'announcement';
+  const raw = talking ? Math.max(0, 0.32 + 0.3 * Math.sin(t * 7) * Math.sin(t * 2.3) + 0.14 * Math.sin(t * 17)) : 0;
+  lvl += (raw - lvl) * Math.min(1, dt * 18); avg += (lvl - avg) * Math.min(1, dt * 2);
+  hist.push(lvl); if (hist.length > 500) hist.shift();
+  if (state !== lastState) { lastState = state; stateSince = t; }
+  const txt = TEXT[$('text').value], since = t - stateSince;
+  // responding streams the answer in (about 25 characters a second); processing shows tools arriving
+  const streaming = state === 'responding' && since * 25 < txt.ans.length;
+  const ans = state === 'listening' || state === 'processing' ? '' : state === 'responding' ? txt.ans.slice(0, Math.floor(since * 25)) : txt.ans;
+  const tools = state === 'listening' ? [] : state === 'processing' ? txt.tools.slice(0, Math.floor(since / 1.2)) : txt.tools;
+  const s = { t, dt, state, lvl, avg, hist, cmd: state === 'announcement' ? '' : txt.cmd, ans, tools, streaming, sc: +$('sc').value }, p = palette($('theme').value, $('alert').value);
+  for (const [mod, cv, w, h] of cells) {
+    const c = cv.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, w, h);
+    try { mod.draw(c, { x: 8, y: 8, w: w - 16, h: h - 16 }, s, p); } catch (e) { console.error(e); }
+  }
+  requestAnimationFrame(frame);
+}
+document.fonts.load('20px Antonio').finally(() => requestAnimationFrame(frame));
+</script>
+</body>
+</html>

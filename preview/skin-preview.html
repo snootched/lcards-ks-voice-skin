@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LCARdS Voice Skin preview</title>
+<!--
+  Design preview for the voice skin (plan step 3). The drawing code below uses
+  only what Android's Canvas has (rects, round rects, paths with arcs, text),
+  so LcarsRenderer.java ports it nearly line for line. Sizes are dp; text
+  sizes are sp before textScale.
+-->
+<style>
+  @font-face { font-family: 'Antonio'; src: url('../assets/fonts/Antonio-wght.ttf') format('truetype'); font-weight: 100 700; }
+  body { margin: 0; background: #222; color: #ddd; font: 14px system-ui, sans-serif; display: flex; gap: 16px; padding: 16px; }
+  #controls { width: 260px; display: flex; flex-direction: column; gap: 10px; }
+  #controls label { display: flex; flex-direction: column; gap: 4px; }
+  #stage { position: relative; background: #3a4a5a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='20' height='20' fill='%23445566'/%3E%3C/svg%3E"); }
+  canvas { display: block; }
+  textarea { height: 60px; }
+</style>
+</head>
+<body>
+<div id="controls">
+  <label>Screen <select id="screen"><option value="1280x800">Tablet landscape 1280×800</option><option value="800x1280">Tablet portrait 800×1280</option><option value="1024x600">Echo Show 8 1024×600</option><option value="960x480">Echo Show 5 960×480</option></select></label>
+  <label>Look <select id="look"><option>full</option><option>docked</option></select></label>
+  <label>State <select id="state"><option>listening</option><option>processing</option><option>responding</option><option>idle</option><option value="announcement">announcement</option></select></label>
+  <label>Level <input id="level" type="range" min="0" max="1" step="0.01" value="0.4"></label>
+  <label><span><input id="talk" type="checkbox" checked> Simulate a voice (level moves)</span></label>
+  <label>Command <input id="command" value="Turn on the kitchen lights"></label>
+  <label>Answer <textarea id="answer">The kitchen lights are on.</textarea></label>
+  <label>Tool line <input id="tool" value="Turned on Kitchen"></label>
+  <label>Text scale <input id="textScale" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+  <label>Backdrop <input id="background" type="range" min="0" max="1" step="0.05" value="0.85"></label>
+  <label>Alert <select id="alert"><option>green_alert</option><option>red_alert</option><option>yellow_alert</option><option>blue_alert</option><option>gray_alert</option><option>black_alert</option></select></label>
+  <label><span><input id="reactive" type="checkbox" checked> Reactive (level drives motion)</span></label>
+  <label>Title block <input id="title" value="COMMS"></label>
+</div>
+<div id="stage"><canvas id="c"></canvas></div>
+<script>
+// Colours from LCARdS's own alert transform (alertModeTransform.js) over the
+// green-alert palette: frame = orange, accent = orange-light, muted = gray, text = moonlight.
+const PALETTES = {
+  green_alert: { frame: '#ff6753', accent: '#ff977b', muted: '#6d748c', text: '#dfe1e8' },
+  red_alert: { frame: '#ff3631', accent: '#ff5c55', muted: '#845d6e', text: '#d8c1cb' },
+  yellow_alert: { frame: '#ffce64', accent: '#ffdd8e', muted: '#9a816c', text: '#f3efeb' },
+  blue_alert: { frame: '#5365ff', accent: '#7b87ff', muted: '#657b94', text: '#dde3ea' },
+  gray_alert: { frame: '#a9a9a9', accent: '#bdbdbd', muted: '#7d7d7d', text: '#e3e3e3' },
+  black_alert: { frame: '#474747', accent: '#4f4f4f', muted: '#343434', text: '#606060' },
+};
+const LABELS = { listening: 'LISTENING', processing: 'PROCESSING', responding: 'RESPONDING', idle: 'STANDBY', announcement: 'ANNOUNCE' };
+const STATES = ['listening', 'processing', 'responding'];
+const $ = (id) => document.getElementById(id);
+
+// ---- renderer (port target: LcarsRenderer.java) ---------------------------
+// g = { ctx, dp } ; s = state snapshot ; t = seconds since the turn started
+const GAP = 6;        // black gap between blocks
+function rect(g, x, y, w, h, color) { g.ctx.fillStyle = color; g.ctx.fillRect(x, y, w, h); }
+function pill(g, x, y, w, h, color, left = true, right = true) {
+  // a bar with half-round ends (LCARS end cap)
+  const r = h / 2, c = g.ctx; c.fillStyle = color; c.beginPath();
+  c.moveTo(x + (left ? r : 0), y);
+  c.lineTo(x + w - (right ? r : 0), y);
+  if (right) c.arc(x + w - r, y + r, r, -Math.PI / 2, Math.PI / 2); else c.lineTo(x + w, y + h);
+  c.lineTo(x + (left ? r : 0), y + h);
+  if (left) c.arc(x + r, y + r, r, Math.PI / 2, Math.PI * 1.5); else c.lineTo(x, y);
+  c.closePath(); c.fill();
+}
+// Elbow: a column of width cw joined to a bar of height bh by a quarter round.
+// Outer radius ro, inner radius ri; corner at (x, y), opening right and down (top-left elbow)
+// or right and up (bottom-left elbow, flip = true).
+function elbow(g, x, y, cw, colLen, barLen, bh, ro, ri, color, flip) {
+  const c = g.ctx; c.save(); c.translate(x, y); if (flip) c.scale(1, -1); c.fillStyle = color; c.beginPath();
+  c.moveTo(0, colLen); c.lineTo(0, ro); c.arc(ro, ro, ro, Math.PI, Math.PI * 1.5);
+  c.lineTo(barLen, 0); c.lineTo(barLen, bh); c.lineTo(cw + ri, bh);
+  c.arc(cw + ri, bh + ri, ri, Math.PI * 1.5, Math.PI, true); c.lineTo(cw, colLen); c.closePath(); c.fill(); c.restore();
+}
+function text(g, str, x, y, size, color, align = 'left', weight = 400) {
+  const c = g.ctx; c.font = `${weight} ${size}px Antonio`; c.fillStyle = color; c.textAlign = align; c.textBaseline = 'alphabetic'; c.fillText(str, x, y);
+}
+function wrap(g, str, width, size, weight = 400) {
+  const c = g.ctx; c.font = `${weight} ${size}px Antonio`; const lines = []; let line = '';
+  for (const word of str.split(/\s+/)) { const next = line ? line + ' ' + word : word; if (c.measureText(next).width > width && line) { lines.push(line); line = word; } else line = next; }
+  if (line) lines.push(line); return lines;
+}
+function lit(s, key) { return s.state === key || (key === 'responding' && s.state === 'announcement'); }
+
+function drawFull(g, s, w, h, t) {
+  const dp = g.dp, p = s.palette;
+  g.ctx.fillStyle = `rgba(0,0,0,${s.background})`; g.ctx.fillRect(0, 0, w, h);
+  const portrait = h > w;
+  const cw = (portrait ? 90 : 130) * dp, bh = 34 * dp, ro = 64 * dp, ri = 26 * dp, gap = GAP * dp;
+  const topLen = w * 0.62, split = h * (portrait ? 0.3 : 0.5);
+  // top elbow + title block + end cap
+  elbow(g, 0, 0, cw, split * 0.42, topLen, bh, ro, ri, p.frame);
+  const titleX = topLen + gap, capW = 60 * dp;
+  rect(g, titleX, 0, w - titleX - capW - gap, bh, p.muted);
+  text(g, s.title, w - capW - gap - 10 * dp, bh - 8 * dp, 24 * dp * s.textScale, '#000', 'right');
+  pill(g, w - capW, 0, capW, bh, p.accent, false, true);
+  // side column: state blocks under the elbow
+  let y = split * 0.42 + gap;
+  const blockH = (split - y - gap) / 3 - gap;
+  for (const key of STATES) {
+    let color = lit(s, key) ? p.accent : p.muted;
+    if (key === 'processing' && s.state === 'processing' && Math.floor(t * 2.5) % 2) color = p.frame; // blink
+    rect(g, 0, y, cw, blockH, color);
+    text(g, (key === 'responding' && s.state === 'announcement') ? 'ANNOUNCE' : LABELS[key], cw - 8 * dp, y + blockH - 8 * dp, 20 * dp * s.textScale, '#000', 'right');
+    y += blockH + gap;
+  }
+  // lower column: a vertical level meter, then the data cascade, then the bottom elbow
+  const meterTop = split + gap, meterH = (h - meterTop) * 0.45;
+  const segs = 12, segH = (meterH - gap * (segs - 1)) / segs, lvl = Math.round(Math.min(1, s.shown * 1.4) * segs);
+  for (let i = 0; i < segs; i++) rect(g, cw * 0.5, meterTop + meterH - (i + 1) * (segH + gap) + gap, cw * 0.5, segH, i < lvl ? p.accent : p.muted);
+  rect(g, 0, meterTop, cw * 0.5 - gap, meterH, p.frame);
+  const cascTop = meterTop + meterH + gap, cascH = h - cascTop - ro - gap;
+  if (cascH > 20 * dp) {
+    rect(g, 0, cascTop, cw, cascH, p.muted);
+    const rows = Math.floor(cascH / (16 * dp)); const run = s.state === 'processing';
+    for (let r = 0; r < rows; r++) {
+      const seed = Math.floor(run ? t * 8 : 0) + r * 7;
+      const n = String((seed * 9301 + 49297) % 233280).padStart(6, '0').slice(0, 4);
+      text(g, `${n.slice(0, 2)} ${n.slice(2)}`, cw - 8 * dp, cascTop + (r + 1) * 16 * dp - 3 * dp, 14 * dp, '#000', 'right');
+    }
+  }
+  // bottom elbow + level bar growing from the centre
+  const botLen = w * 0.38;
+  elbow(g, 0, h, cw, ro + gap, botLen, bh, ro, ri, p.frame, true);
+  const barX = botLen + gap, barW = w - barX - 60 * dp - gap, bsegs = 24, bsegW = (barW - gap * (bsegs - 1)) / bsegs;
+  const half = Math.round(Math.min(1, s.shown * 1.4) * bsegs / 2);
+  const chase = s.state === 'processing' ? Math.floor(t * 12) % bsegs : -1;
+  for (let i = 0; i < bsegs; i++) {
+    const fromCentre = Math.abs(i - (bsegs - 1) / 2);
+    const on = fromCentre < half || i === chase;
+    rect(g, barX + i * (bsegW + gap), h - bh, bsegW, bh, on ? p.accent : p.muted);
+  }
+  pill(g, w - 60 * dp, h - bh, 60 * dp, bh, p.frame, false, true);
+  // content
+  const cx = cw + ri + 30 * dp, cy = bh + ri + 40 * dp, cWidth = w - cx - 40 * dp, cBottom = h - bh - 30 * dp;
+  let ty = cy;
+  const cmdSize = 26 * dp * s.textScale, ansSize = 38 * dp * s.textScale, toolSize = 20 * dp * s.textScale;
+  if (s.command && s.state !== 'announcement') { for (const l of wrap(g, s.command.toUpperCase(), cWidth, cmdSize)) { text(g, l, cx, ty + cmdSize, cmdSize, p.accent); ty += cmdSize * 1.25; } ty += 18 * dp; }
+  if (s.answer) { const lines = wrap(g, s.answer, cWidth, ansSize); const room = Math.max(1, Math.floor((cBottom - ty - (s.tool ? toolSize * 2 : 0)) / (ansSize * 1.2))); for (const l of lines.slice(-room)) { text(g, l, cx, ty + ansSize, ansSize, p.text); ty += ansSize * 1.2; } ty += 12 * dp; }
+  if (s.tool) text(g, '• ' + s.tool, cx, ty + toolSize, toolSize, p.muted);
+}
+
+function drawDocked(g, s, w, h, t) {
+  const dp = g.dp, p = s.palette, bh = 64 * dp, gap = GAP * dp;
+  const width = Math.min(760 * dp, w - 48 * dp), x0 = (w - width) / 2, y0 = h - 24 * dp - bh;
+  const capL = 150 * dp, capR = 150 * dp;
+  pill(g, x0, y0, capL, bh, s.state === 'processing' && Math.floor(t * 2.5) % 2 ? p.frame : p.accent, true, false);
+  text(g, LABELS[s.state] ?? 'STANDBY', x0 + capL - 10 * dp, y0 + bh - 12 * dp, 22 * dp * s.textScale, '#000', 'right');
+  // middle: black field framed by thin frame-colour bars top and bottom
+  const mx = x0 + capL + gap, mw = width - capL - capR - 2 * gap, rule = 6 * dp;
+  rect(g, mx, y0, mw, bh, '#000'); rect(g, mx, y0, mw, rule, p.frame); rect(g, mx, y0 + bh - rule, mw, rule, p.frame);
+  const say = s.answer || s.tool || s.command; const size = 20 * dp * s.textScale;
+  const lines = wrap(g, say, mw - 24 * dp, size).slice(-2);
+  lines.forEach((l, i) => text(g, l, mx + 12 * dp, y0 + rule + (bh - 2 * rule) / 2 + (i - (lines.length - 1) / 2) * size * 1.15 + size * 0.35, size, s.answer ? p.text : p.accent));
+  // right cap: level blocks then a rounded end
+  const rx = mx + mw + gap, segs = 6, segW = (capR - bh / 2 - gap * segs) / segs, on = Math.round(Math.min(1, s.shown * 1.4) * segs);
+  for (let i = 0; i < segs; i++) rect(g, rx + i * (segW + gap), y0, segW, bh, i < on ? p.accent : p.muted);
+  pill(g, rx + segs * (segW + gap), y0, bh / 2 + 1, bh, p.frame, false, true);
+}
+
+// ---- preview harness --------------------------------------------------------
+const canvas = $('c'), ctx = canvas.getContext('2d');
+let shown = 0, start = performance.now(), last = start;
+function frame(now) {
+  const [w, h] = $('screen').value.split('x').map(Number);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  const dt = Math.min(0.1, (now - last) / 1000); last = now; const t = (now - start) / 1000;
+  const raw = $('talk').checked ? Math.max(0, 0.35 + 0.3 * Math.sin(t * 7) * Math.sin(t * 2.3) + 0.15 * Math.sin(t * 17)) : +$('level').value;
+  const state = $('state').value;
+  const target = $('reactive').checked && state !== 'processing' && state !== 'idle' ? raw : 0;
+  shown += (target - shown) * Math.min(1, dt * 18);
+  const s = {
+    state, shown, palette: PALETTES[$('alert').value], textScale: +$('textScale').value, background: +$('background').value,
+    command: $('command').value, answer: state === 'listening' ? '' : $('answer').value, tool: state === 'listening' ? '' : $('tool').value, title: $('title').value,
+  };
+  ctx.clearRect(0, 0, w, h);
+  const g = { ctx, dp: 1 };
+  ($('look').value === 'full' ? drawFull : drawDocked)(g, s, w, h, t);
+  requestAnimationFrame(frame);
+}
+document.fonts.load('20px Antonio').finally(() => requestAnimationFrame(frame));
+</script>
+</body>
+</html>

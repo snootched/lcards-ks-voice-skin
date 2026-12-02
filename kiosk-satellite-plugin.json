@@ -1,0 +1,573 @@
+{
+  "schemaVersion": 1,
+  "id": "lcards-voice-skin",
+  "name": "LCARdS Voice Skin",
+  "version": "2026.12.0-dev.1",
+  "apiVersion": 1,
+  "minAndroidSdk": 24,
+  "minAppVersion": "2026.11.14",
+  "entryClass": "ca.unimatrix01.lcards.voiceskin.LcardsVoiceSkinPlugin",
+  "description": "An LCARS voice skin in the LCARdS style: pick a preset for the full screen and docked looks, then change any part of it. Early development build.",
+  "author": "snootched",
+  "license": "Apache-2.0",
+  "capabilities": [
+    "overlay",
+    "host.read",
+    "voice.skin",
+    "voice.text",
+    "ha"
+  ],
+  "voiceSkinThumbnail": "voice-skin.png",
+  "settings": [
+    {
+      "key": "full_preset",
+      "type": "select",
+      "title": "Preset",
+      "default": "Comm wave",
+      "options": [
+        "Comm wave",
+        "Crystal lattice",
+        "Briefing",
+        "Helix",
+        "Vital scan",
+        "Matrix scan",
+        "Console"
+      ],
+      "group": "Full screen",
+      "description": "The full screen layout: a frame with a style in each of its places. The settings below change one part of it."
+    },
+    {
+      "key": "full_frame",
+      "type": "select",
+      "title": "Frame",
+      "default": "From preset",
+      "options": [
+        "From preset",
+        "Comm-wave deck",
+        "Briefing bracket",
+        "Scan display",
+        "Classic frame"
+      ],
+      "group": "Full screen",
+      "description": "The structure round the conversation. Another frame than the preset's starts from that frame's own styles."
+    },
+    {
+      "key": "full_level",
+      "type": "select",
+      "title": "Voice level",
+      "default": "From preset",
+      "options": [
+        "From preset",
+        "Comb",
+        "Spectrum",
+        "Matrix scan",
+        "Helix",
+        "Segmented meter",
+        "Ladder",
+        "Marker band",
+        "Fill block"
+      ],
+      "group": "Full screen",
+      "description": "How the voice level is drawn (on the scan display, the band under the header)."
+    },
+    {
+      "key": "full_scope",
+      "type": "select",
+      "title": "Scope",
+      "default": "From preset",
+      "options": [
+        "From preset",
+        "Hidden",
+        "Comb",
+        "Spectrum",
+        "Matrix scan",
+        "Helix",
+        "Segmented meter",
+        "Ladder",
+        "Marker band",
+        "Fill block"
+      ],
+      "group": "Full screen",
+      "description": "The scan display's second level, above the conversation. Other frames have no scope."
+    },
+    {
+      "key": "full_state",
+      "type": "select",
+      "title": "State",
+      "default": "From preset",
+      "options": [
+        "From preset",
+        "Word pair",
+        "Phase blocks",
+        "Square and word",
+        "Pill"
+      ],
+      "group": "Full screen",
+      "description": "How the assistant's state shows: listening, processing, responding."
+    },
+    {
+      "key": "full_command",
+      "type": "select",
+      "title": "Command",
+      "default": "From preset",
+      "options": [
+        "From preset",
+        "Light bar",
+        "Line",
+        "Label and command"
+      ],
+      "group": "Full screen",
+      "description": "How what you said is shown."
+    },
+    {
+      "key": "full_answer",
+      "type": "select",
+      "title": "Answer",
+      "default": "From preset",
+      "options": [
+        "From preset",
+        "Fade",
+        "Pages",
+        "Ticker"
+      ],
+      "group": "Full screen",
+      "description": "How the answer is shown."
+    },
+    {
+      "key": "full_tools",
+      "type": "select",
+      "title": "Tools",
+      "default": "From preset",
+      "options": [
+        "From preset",
+        "Hidden",
+        "Readout rows",
+        "Step counter",
+        "Dot row"
+      ],
+      "group": "Full screen",
+      "description": "The tools the assistant ran. Shown on larger screens; the scan display and classic frame have no tools place."
+    },
+    {
+      "key": "numbers",
+      "type": "boolean",
+      "title": "Number decoration",
+      "default": true,
+      "group": "Full screen",
+      "description": "The frame's decorative number cascade (on the bracket, coded header segments)."
+    },
+    {
+      "key": "title",
+      "type": "string",
+      "title": "Title",
+      "default": "VOICE INTERFACE",
+      "group": "Full screen",
+      "description": "The title in the frame's header, in capitals."
+    },
+    {
+      "key": "docked_preset",
+      "type": "select",
+      "title": "Preset",
+      "default": "Header bar",
+      "options": [
+        "Header bar",
+        "Bracket bar",
+        "Pill bar",
+        "Strip"
+      ],
+      "group": "Docked",
+      "description": "The docked bar at the bottom of the screen. The settings below change one part of it."
+    },
+    {
+      "key": "docked_frame",
+      "type": "select",
+      "title": "Frame",
+      "default": "From preset",
+      "options": [
+        "From preset",
+        "Header bar",
+        "Bracket bar",
+        "Pill bar",
+        "Strip"
+      ],
+      "group": "Docked",
+      "description": "The bar's shape. Another frame than the preset's starts from that frame's own styles."
+    },
+    {
+      "key": "docked_level",
+      "type": "select",
+      "title": "Voice level",
+      "default": "From preset",
+      "options": [
+        "From preset",
+        "Comb",
+        "Spectrum",
+        "Matrix scan",
+        "Helix",
+        "Segmented meter",
+        "Ladder",
+        "Marker band",
+        "Fill block"
+      ],
+      "group": "Docked",
+      "description": "How the voice level is drawn."
+    },
+    {
+      "key": "docked_state",
+      "type": "select",
+      "title": "State",
+      "default": "From preset",
+      "options": [
+        "From preset",
+        "Word pair",
+        "Phase blocks",
+        "Square and word",
+        "Pill"
+      ],
+      "group": "Docked",
+      "description": "How the assistant's state shows."
+    },
+    {
+      "key": "docked_answer",
+      "type": "select",
+      "title": "Answer",
+      "default": "From preset",
+      "options": [
+        "From preset",
+        "Fade",
+        "Pages",
+        "Ticker"
+      ],
+      "group": "Docked",
+      "description": "How the answer is shown."
+    },
+    {
+      "key": "lcards_device",
+      "type": "string",
+      "title": "LCARdS device name",
+      "default": "",
+      "group": "Colours",
+      "description": "The name of this kiosk's dashboard in the LCARdS Config Panel (Users & Devices). The skin draws with that dashboard's colours and alert mode. Leave it empty to use this kiosk's own device name."
+    },
+    {
+      "key": "color_frame",
+      "type": "select",
+      "title": "Frame",
+      "default": "From dashboard",
+      "options": [
+        "From dashboard",
+        "Frame",
+        "Frame 2",
+        "Inactive",
+        "Accent",
+        "Readings",
+        "Readings 2",
+        "Text",
+        "Alert",
+        "Custom"
+      ],
+      "group": "Colours",
+      "description": "Sweeps, elbows and the main bars. From dashboard follows the dashboard's theme and alert mode; another name takes that dashboard colour; Custom is a fixed colour."
+    },
+    {
+      "key": "color_frame_custom",
+      "type": "color",
+      "title": "Frame: custom colour",
+      "default": "#FF6753",
+      "group": "Colours",
+      "description": "The fixed colour used when Frame is Custom.",
+      "visibleWhen": {
+        "key": "color_frame",
+        "equals": "Custom"
+      }
+    },
+    {
+      "key": "color_frame2",
+      "type": "select",
+      "title": "Frame 2",
+      "default": "From dashboard",
+      "options": [
+        "From dashboard",
+        "Frame",
+        "Frame 2",
+        "Inactive",
+        "Accent",
+        "Readings",
+        "Readings 2",
+        "Text",
+        "Alert",
+        "Custom"
+      ],
+      "group": "Colours",
+      "description": "Second frame colour: bands, labels and quieter bars. From dashboard follows the dashboard's theme and alert mode; another name takes that dashboard colour; Custom is a fixed colour."
+    },
+    {
+      "key": "color_frame2_custom",
+      "type": "color",
+      "title": "Frame 2: custom colour",
+      "default": "#FF977B",
+      "group": "Colours",
+      "description": "The fixed colour used when Frame 2 is Custom.",
+      "visibleWhen": {
+        "key": "color_frame2",
+        "equals": "Custom"
+      }
+    },
+    {
+      "key": "color_inactive",
+      "type": "select",
+      "title": "Inactive",
+      "default": "From dashboard",
+      "options": [
+        "From dashboard",
+        "Frame",
+        "Frame 2",
+        "Inactive",
+        "Accent",
+        "Readings",
+        "Readings 2",
+        "Text",
+        "Alert",
+        "Custom"
+      ],
+      "group": "Colours",
+      "description": "Unlit blocks and empty segments. From dashboard follows the dashboard's theme and alert mode; another name takes that dashboard colour; Custom is a fixed colour."
+    },
+    {
+      "key": "color_inactive_custom",
+      "type": "color",
+      "title": "Inactive: custom colour",
+      "default": "#2F3749",
+      "group": "Colours",
+      "description": "The fixed colour used when Inactive is Custom.",
+      "visibleWhen": {
+        "key": "color_inactive",
+        "equals": "Custom"
+      }
+    },
+    {
+      "key": "color_accent",
+      "type": "select",
+      "title": "Accent",
+      "default": "From dashboard",
+      "options": [
+        "From dashboard",
+        "Frame",
+        "Frame 2",
+        "Inactive",
+        "Accent",
+        "Readings",
+        "Readings 2",
+        "Text",
+        "Alert",
+        "Custom"
+      ],
+      "group": "Colours",
+      "description": "Highlights, such as the title and the processing blink. From dashboard follows the dashboard's theme and alert mode; another name takes that dashboard colour; Custom is a fixed colour."
+    },
+    {
+      "key": "color_accent_custom",
+      "type": "color",
+      "title": "Accent: custom colour",
+      "default": "#FFB399",
+      "group": "Colours",
+      "description": "The fixed colour used when Accent is Custom.",
+      "visibleWhen": {
+        "key": "color_accent",
+        "equals": "Custom"
+      }
+    },
+    {
+      "key": "color_readings",
+      "type": "select",
+      "title": "Readings",
+      "default": "From dashboard",
+      "options": [
+        "From dashboard",
+        "Frame",
+        "Frame 2",
+        "Inactive",
+        "Accent",
+        "Readings",
+        "Readings 2",
+        "Text",
+        "Alert",
+        "Custom"
+      ],
+      "group": "Colours",
+      "description": "Live readings: scopes, readouts and number cascades. From dashboard follows the dashboard's theme and alert mode; another name takes that dashboard colour; Custom is a fixed colour."
+    },
+    {
+      "key": "color_readings_custom",
+      "type": "color",
+      "title": "Readings: custom colour",
+      "default": "#9EA5BA",
+      "group": "Colours",
+      "description": "The fixed colour used when Readings is Custom.",
+      "visibleWhen": {
+        "key": "color_readings",
+        "equals": "Custom"
+      }
+    },
+    {
+      "key": "color_readings2",
+      "type": "select",
+      "title": "Readings 2",
+      "default": "From dashboard",
+      "options": [
+        "From dashboard",
+        "Frame",
+        "Frame 2",
+        "Inactive",
+        "Accent",
+        "Readings",
+        "Readings 2",
+        "Text",
+        "Alert",
+        "Custom"
+      ],
+      "group": "Colours",
+      "description": "Second readings colour, mixed in with Readings. From dashboard follows the dashboard's theme and alert mode; another name takes that dashboard colour; Custom is a fixed colour."
+    },
+    {
+      "key": "color_readings2_custom",
+      "type": "color",
+      "title": "Readings 2: custom colour",
+      "default": "#FF977B",
+      "group": "Colours",
+      "description": "The fixed colour used when Readings 2 is Custom.",
+      "visibleWhen": {
+        "key": "color_readings2",
+        "equals": "Custom"
+      }
+    },
+    {
+      "key": "color_text",
+      "type": "select",
+      "title": "Text",
+      "default": "From dashboard",
+      "options": [
+        "From dashboard",
+        "Frame",
+        "Frame 2",
+        "Inactive",
+        "Accent",
+        "Readings",
+        "Readings 2",
+        "Text",
+        "Alert",
+        "Custom"
+      ],
+      "group": "Colours",
+      "description": "The conversation: your command and the answer. From dashboard follows the dashboard's theme and alert mode; another name takes that dashboard colour; Custom is a fixed colour."
+    },
+    {
+      "key": "color_text_custom",
+      "type": "color",
+      "title": "Text: custom colour",
+      "default": "#DFE1E8",
+      "group": "Colours",
+      "description": "The fixed colour used when Text is Custom.",
+      "visibleWhen": {
+        "key": "color_text",
+        "equals": "Custom"
+      }
+    },
+    {
+      "key": "color_alert",
+      "type": "select",
+      "title": "Alert",
+      "default": "From dashboard",
+      "options": [
+        "From dashboard",
+        "Frame",
+        "Frame 2",
+        "Inactive",
+        "Accent",
+        "Readings",
+        "Readings 2",
+        "Text",
+        "Alert",
+        "Custom"
+      ],
+      "group": "Colours",
+      "description": "The warning end of meters and bands. From dashboard follows the dashboard's theme and alert mode; another name takes that dashboard colour; Custom is a fixed colour."
+    },
+    {
+      "key": "color_alert_custom",
+      "type": "color",
+      "title": "Alert: custom colour",
+      "default": "#DD4444",
+      "group": "Colours",
+      "description": "The fixed colour used when Alert is Custom.",
+      "visibleWhen": {
+        "key": "color_alert",
+        "equals": "Custom"
+      }
+    },
+    {
+      "key": "color_listen",
+      "type": "select",
+      "title": "Voice level: you",
+      "default": "From dashboard",
+      "options": [
+        "From dashboard",
+        "Frame",
+        "Frame 2",
+        "Inactive",
+        "Accent",
+        "Readings",
+        "Readings 2",
+        "Text",
+        "Alert",
+        "Custom"
+      ],
+      "group": "Colours",
+      "description": "The voice level and state while you speak. From dashboard is the Readings colour. From dashboard follows the dashboard's theme and alert mode; another name takes that dashboard colour; Custom is a fixed colour."
+    },
+    {
+      "key": "color_listen_custom",
+      "type": "color",
+      "title": "Voice level: you: custom colour",
+      "default": "#9EA5BA",
+      "group": "Colours",
+      "description": "The fixed colour used when Voice level: you is Custom.",
+      "visibleWhen": {
+        "key": "color_listen",
+        "equals": "Custom"
+      }
+    },
+    {
+      "key": "color_speak",
+      "type": "select",
+      "title": "Voice level: assistant",
+      "default": "From dashboard",
+      "options": [
+        "From dashboard",
+        "Frame",
+        "Frame 2",
+        "Inactive",
+        "Accent",
+        "Readings",
+        "Readings 2",
+        "Text",
+        "Alert",
+        "Custom"
+      ],
+      "group": "Colours",
+      "description": "The voice level and state while the assistant speaks. From dashboard is the Readings 2 colour. From dashboard follows the dashboard's theme and alert mode; another name takes that dashboard colour; Custom is a fixed colour."
+    },
+    {
+      "key": "color_speak_custom",
+      "type": "color",
+      "title": "Voice level: assistant: custom colour",
+      "default": "#FF977B",
+      "group": "Colours",
+      "description": "The fixed colour used when Voice level: assistant is Custom.",
+      "visibleWhen": {
+        "key": "color_speak",
+        "equals": "Custom"
+      }
+    }
+  ]
+}

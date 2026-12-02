@@ -1,0 +1,92 @@
+name: Release
+
+# Releases are started by hand: Actions > Release > Run workflow, on main or dev.
+#
+#   dev  -> pre-release, for installing the ZIP by hand (Remote Admin > Plugin Manager >
+#           Developer Tools > Install from ZIP). Version YYYY.MM.SEQ-dev.N.
+#   main -> stable release. Kiosk Satellite's plugin directory reads the latest
+#           stable release, so this is what the marketplace installs. Version YYYY.MM.SEQ.
+#
+# The version comes from kiosk-satellite-plugin.json, the single source of truth. The
+# tag is v<version>. The directory only accepts release files uploaded by GitHub
+# Actions, so never attach files by hand.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    name: Validate
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  release:
+    name: Build and release
+    runs-on: ubuntu-24.04
+    needs: validate
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Version and release type
+        id: version
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, re
+          version = json.load(open('kiosk-satellite-plugin.json'))['version']
+          branch = os.environ['GITHUB_REF_NAME']
+          if branch == 'main':
+              if not re.fullmatch(r'\d+\.\d+\.\d+', version):
+                  raise SystemExit(f'main releases a stable version (YYYY.MM.SEQ), the manifest says {version}')
+              prerelease = 'false'
+          elif branch == 'dev':
+              if not re.fullmatch(r'\d+\.\d+\.\d+-dev\.\d+', version):
+                  raise SystemExit(f'dev releases a dev version (YYYY.MM.SEQ-dev.N), the manifest says {version}')
+              prerelease = 'true'
+          else:
+              raise SystemExit(f'Release from main or dev, not {branch}')
+          print(f'version={version}')
+          print(f'tag=v{version}')
+          print(f'prerelease={prerelease}')
+          PY
+
+      - name: The tag must be new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "$TAG exists already: raise the version in kiosk-satellite-plugin.json" >&2
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+      - name: Install Android build tools
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Build
+        run: python3 tools/build.py --android-platform 35 --version "${{ steps.version.outputs.version }}"
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          flags=()
+          [ "$PRERELEASE" = true ] && flags+=(--prerelease) || flags+=(--latest)
+          gh release create "$TAG" \
+            dist/*.zip \
+            dist/*.zip.sha256 \
+            dist/kiosk-satellite-plugin.json \
+            --target "$GITHUB_SHA" \
+            --title "LCARdS Voice Skin ${TAG#v}" \
+            --generate-notes \
+            "${flags[@]}"
