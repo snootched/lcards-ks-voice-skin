@@ -10,7 +10,7 @@ Since it's part of the [LCARdS](https://github.com/snootched/LCARdS) project, yo
 
 ## What you get
 
-- **Eleven presets** for the full screen and docked looks, from Picard-style comm waves to classic consoles. Mix and match their parts if you want something of your own, and hit **Preview** to see it on the kiosk right away.
+- **Eleven presets** for the full screen and docked looks, from Picard-style comm waves to classic consoles. Mix and match their parts if you want something of your own, and hit **Preview** in Remote Admin to see it on the kiosk right away.
 - **Your dashboard's colours:** with LCARdS on the same kiosk, the skin matches your theme and follows the alert mode. Red alert on the dashboard means red alert on the voice screen too.
 - **Your fonts:** Antonio is built in, or use any TTF or OTF font you've added in LCARdS Config > Fonts.
 - **Who's talking:** with Kiosk Satellite Ground Control's Voice Match, it shows the name of the person speaking.
