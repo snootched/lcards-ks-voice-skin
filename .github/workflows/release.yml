@@ -110,6 +110,6 @@ jobs:
             dist/*.zip.sha256 \
             dist/kiosk-satellite-plugin.json \
             --target "$GITHUB_SHA" \
-            --title "LCARdS Voice Skin ${TAG#v}" \
+            --title "LCARdS KS Voice ${TAG#v}" \
             --generate-notes \
             "${flags[@]}"

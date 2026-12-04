@@ -6,7 +6,7 @@ While active, you get the full treatment: your question, the answer, a live voic
 
 Since it's part of the [LCARdS](https://github.com/snootched/LCARdS) project, you get tight integration with your dashboard's theme: colours, fonts and responsive alert modes you have come to expect.
 
-![The LCARdS Voice Skin answering, Comm wave preset: an LCARS frame with a moving voice level along the top, the state RESPONDING, the question and the answer below](docs/voice-skin.png)
+![Six of the LCARdS Voice Skin looks, each answering a question: Comm wave, Vital scan, Helix and Console full screen, and the Header bar and Pill bar docked looks, in Picard blue and classic LCARS colours](docs/voice-skin-looks.png)
 
 ## What you get
 
