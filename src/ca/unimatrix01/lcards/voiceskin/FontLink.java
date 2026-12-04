@@ -281,10 +281,14 @@ final class FontLink {
             }
             File[] old = dir.listFiles();
             if (old != null) for (File f : old) if (!keep.contains(f.getName())) f.delete();
-        } catch (IOException | RuntimeException error) {
+        } catch (Throwable error) {
+            // Throwable, not just IOException and RuntimeException: an Error (an
+            // OutOfMemoryError from Typeface.createFromFile on a large font) would end this
+            // thread uncaught and take Kiosk Satellite down with it. Antonio instead, as the
+            // draw path does. (The Kiosk Satellite maintainer's review, 2026-12-04.)
             synchronized (this) {
                 if (current != generation) return;
-                log("Font " + key + " not loaded (" + error.getMessage() + "): Antonio");
+                log("Font " + key + " not loaded (" + error + "): Antonio");
                 useAntonio();
             }
         }

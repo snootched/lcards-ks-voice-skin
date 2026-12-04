@@ -277,7 +277,7 @@ final class SkinController {
         long t = System.currentTimeMillis() - previewAt;
         String phase = t < previewMs / 4 ? "listening" : t < previewMs * 45 / 100 ? "processing" : t < previewMs ? "responding" : null;
         if (phase == null) {
-            endPreview("Done.", "success");
+            endPreview("", "success"); // no message: a finished preview leaves nothing under the button
             return;
         }
         double wave = Math.abs(Math.sin(t / 110.0)) * (0.55 + 0.45 * Math.abs(Math.sin(t / 470.0)));
