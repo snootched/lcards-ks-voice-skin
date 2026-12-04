@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- LCARdS Voice Skin icon: an LCARS elbow framing a voice level (the Comm wave look).
+       Colours from the LCARdS palette: gray-medium-light, blue, orange. Rendered to
+       assets/icon.png by tools/icon/render.mjs. -->
+  <rect width="256" height="256" rx="44" fill="#000"/>
+  <!-- the elbow: a bar along the top, sweeping down the left side -->
+  <path d="M28 64 Q28 28 64 28 H228 V52 H86 Q70 52 70 68 V96 H28 Z" fill="#9ea5ba"/>
+  <rect x="28" y="104" width="42" height="56" rx="0" fill="#9ea5ba"/>
+  <rect x="28" y="168" width="42" height="60" rx="0" fill="#ff6753"/>
+  <!-- the voice level -->
+  <g fill="#37a6d1">
+    <rect x="88"  y="134" width="10" height="20" rx="5"/>
+    <rect x="104" y="116" width="10" height="56" rx="5"/>
+    <rect x="120" y="94"  width="10" height="100" rx="5"/>
+    <rect x="136" y="78"  width="10" height="132" rx="5"/>
+    <rect x="152" y="100" width="10" height="88" rx="5"/>
+    <rect x="168" y="86"  width="10" height="116" rx="5"/>
+    <rect x="184" y="112" width="10" height="64" rx="5"/>
+    <rect x="200" y="126" width="10" height="36" rx="5"/>
+    <rect x="216" y="136" width="10" height="16" rx="5"/>
+  </g>
+  <!-- a readout block, bottom right -->
+  <rect x="152" y="212" width="76" height="16" rx="8" fill="#ff6753"/>
+</svg>

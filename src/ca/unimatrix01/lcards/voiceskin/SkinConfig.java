@@ -72,10 +72,14 @@ final class SkinConfig {
     private SkinConfig(Map<String, Object> settings) {
         full = pick(Presets.FULL, settings.get("full_preset"));
         docked = pick(Presets.DOCKED, settings.get("docked_preset"));
-        fullFrame = frame(settings.get("full_frame"), Frames.FULL);
-        dockedFrame = frame(settings.get("docked_frame"), Frames.DOCKED);
-        fullPicks = picks(settings, "full_", FULL_SLOTS);
-        dockedPicks = picks(settings, "docked_", DOCKED_SLOTS);
+        // The per-part settings count only with "Change parts of the preset" on, so a
+        // hidden setting never changes the look behind the person's back.
+        boolean fullParts = Boolean.TRUE.equals(settings.get("full_custom"));
+        boolean dockedParts = Boolean.TRUE.equals(settings.get("docked_custom"));
+        fullFrame = fullParts ? frame(settings.get("full_frame"), Frames.FULL) : null;
+        dockedFrame = dockedParts ? frame(settings.get("docked_frame"), Frames.DOCKED) : null;
+        fullPicks = fullParts ? picks(settings, "full_", FULL_SLOTS) : Collections.<String, String>emptyMap();
+        dockedPicks = dockedParts ? picks(settings, "docked_", DOCKED_SLOTS) : Collections.<String, String>emptyMap();
         decor = !Boolean.FALSE.equals(settings.get("numbers"));
         Object t = settings.get("title");
         title = t instanceof String && !((String) t).trim().isEmpty() ? ((String) t).trim().toUpperCase() : DEFAULT_TITLE;

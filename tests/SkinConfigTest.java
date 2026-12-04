@@ -44,21 +44,21 @@ public final class SkinConfigTest {
         assert module(c, false, "scope").equals("matrix") && module(c, false, "band").equals("band") && module(c, false, "command").equals("pair");
 
         // An override changes one slot; "level" fills the frame's main level slot whatever it is called.
-        c = SkinConfig.from(map("full_preset", "Comm wave", "full_level", "Helix", "full_state", "Phase blocks"));
+        c = SkinConfig.from(map("full_preset", "Comm wave", "full_custom", true, "full_level", "Helix", "full_state", "Phase blocks"));
         assert module(c, false, "wave").equals("helix") && module(c, false, "state").equals("blocks") && module(c, false, "answer").equals("fade");
 
         // Another frame than the preset's starts from that frame's own defaults.
-        c = SkinConfig.from(map("full_preset", "Comm wave", "full_frame", "Briefing bracket"));
+        c = SkinConfig.from(map("full_preset", "Comm wave", "full_custom", true, "full_frame", "Briefing bracket"));
         assert c.frameKey(false).equals("bracket") && module(c, false, "level").equals("ladder") && module(c, false, "command").equals("bar");
 
         // Optional slots can be hidden; required ones can't.
-        c = SkinConfig.from(map("full_tools", "Hidden", "full_preset", "Vital scan", "full_scope", "Hidden"));
+        c = SkinConfig.from(map("full_tools", "Hidden", "full_preset", "Vital scan", "full_custom", true, "full_scope", "Hidden"));
         assert module(c, false, "scope") == null;
-        c = SkinConfig.from(map("full_tools", "Hidden"));
+        c = SkinConfig.from(map("full_tools", "Hidden", "full_custom", true));
         assert module(c, false, "tools") == null;
 
         // Docked presets and overrides; unknown values fall back.
-        c = SkinConfig.from(map("docked_preset", "Strip", "docked_level", "Ladder", "full_preset", "Nonsense", "numbers", false, "title", "  bridge  "));
+        c = SkinConfig.from(map("docked_preset", "Strip", "docked_custom", true, "docked_level", "Ladder", "full_preset", "Nonsense", "numbers", false, "title", "  bridge  "));
         assert c.frameKey(true).equals("strip") && module(c, true, "level").equals("ladder") && module(c, true, "state").equals("pair");
         assert c.frameKey(false).equals("deck") && !c.decor && c.title.equals("BRIDGE");
 
@@ -95,8 +95,21 @@ public final class SkinConfigTest {
 
         // The manifest offers exactly the names the code reads.
         String manifest = new String(Files.readAllBytes(Paths.get("kiosk-satellite-plugin.json")), StandardCharsets.UTF_8);
-        assert manifestOptions(manifest, "full_preset").equals(new ArrayList<>(Presets.FULL.keySet()));
-        assert manifestOptions(manifest, "docked_preset").equals(new ArrayList<>(Presets.DOCKED.keySet()));
+        // The preset pickers are filled by the plugin: every preset has its second line.
+        for (String key : Arrays.asList("full_preset", "docked_preset")) {
+            assert Pattern.compile("\"key\":\\s*\"" + key + "\"[^}]*\"choices\":\\s*\"plugin\"", Pattern.DOTALL).matcher(manifest).find() : key + " is a plugin choice";
+        }
+        for (Map<String, Presets.Preset> group : Arrays.asList(Presets.FULL, Presets.DOCKED)) {
+            List<Map<String, Object>> choices = Presets.choices(group);
+            assert choices.size() == group.size();
+            for (Map<String, Object> ch : choices) assert !String.valueOf(ch.get("detail")).isEmpty() && group.containsKey(ch.get("id")) : ch;
+        }
+        // The per-part settings count only with "Change parts of the preset" on.
+        c = SkinConfig.from(map("full_preset", "Comm wave", "full_level", "Helix", "full_frame", "Briefing bracket", "docked_level", "Ladder"));
+        assert c.fullPicks.isEmpty() && c.dockedPicks.isEmpty() && c.fullFrame == null : "hidden settings never change the look";
+        for (String slot : Arrays.asList("full_frame", "full_level", "full_scope", "full_state", "full_command", "full_answer", "full_tools")) {
+            assert Pattern.compile("\"key\":\\s*\"" + slot + "\"[^}]*\"visibleWhen\":\\s*\\{\\s*\"key\":\\s*\"full_custom\"", Pattern.DOTALL).matcher(manifest).find() : slot;
+        }
         List<String> fullFrames = new ArrayList<>(Collections.singletonList(SkinConfig.FROM_PRESET)), dockedFrames = new ArrayList<>(fullFrames);
         for (String k : Frames.FULL) fullFrames.add(Frames.NAMES.get(k));
         for (String k : Frames.DOCKED) dockedFrames.add(Frames.NAMES.get(k));

@@ -13,9 +13,10 @@ public final class FontLinkTest {
     static final class Host extends SkinControllerTest.Host {
         final File data;
         List<Map<String, Object>> choices;
+        final Map<String, List<Map<String, Object>>> allChoices = new HashMap<>();
         final List<String> results = new ArrayList<>();
         Host(File data) { this.data = data; }
-        @Override public void setSettingChoices(String key, List<Map<String, Object>> list) { assert FontLink.SETTING.equals(key); choices = list; }
+        @Override public void setSettingChoices(String key, List<Map<String, Object>> list) { allChoices.put(key, list); if (FontLink.SETTING.equals(key)) choices = list; }
         @Override public boolean setupResult(String run, String state, String message) { results.add(run + " " + state + " " + message); return true; }
         @Override public String dataDirectory() { return data.getAbsolutePath(); }
     }
@@ -153,6 +154,40 @@ public final class FontLinkTest {
         skin.onEvent("ks.ha.subscription." + PaletteLink.KEY, map("type", "event", "event", map("action", "fonts_changed", "revision", 3)));
         assert h2.fontCalls.size() == 2 : "not picked: no traffic";
         skin.stop();
+
+        // The settings page: the preset pickers' choices, and Preview playing a sample turn
+        Host h3 = new Host(data);
+        SkinController.previewMs = 600;
+        SkinController sk = new SkinController();
+        sk.configure(SkinConfig.from(map("docked_preset", "Strip")));
+        sk.start(h3);
+        assert h3.allChoices.get("full_preset").size() == Presets.FULL.size();
+        assert "Picard".equals(h3.allChoices.get("full_preset").get(0).get("group")) && !String.valueOf(h3.allChoices.get("docked_preset").get(0).get("detail")).isEmpty();
+        sk.onEvent("settings.button", map("id", "previewDocked", "run", "p1"));
+        assert h3.overlays.containsKey(SkinController.KEY) && "docked".equals(sk.drawn());
+        assert h3.results.get(h3.results.size() - 1).startsWith("p1 running");
+        assert h3.fontCalls.size() == 1 : "the chosen font is loaded for the preview";
+        await(() -> "processing".equals(sk.state.voiceState));
+        assert SkinController.PREVIEW_COMMAND.equals(sk.state.command);
+        await(() -> "responding".equals(sk.state.voiceState) && !sk.state.answer.isEmpty());
+        await(() -> !h3.overlays.containsKey(SkinController.KEY));
+        assert sk.drawn() == null && sk.state.command.isEmpty() : "back to idle";
+        assert h3.results.get(h3.results.size() - 1).equals("p1 success Done.") : h3.results;
+        // a real conversation takes over a preview
+        sk.onEvent("settings.button", map("id", "previewFull", "run", "p2"));
+        assert "full".equals(sk.drawn());
+        sk.onEvent("ks.voice.overlay", map("overlay", "full"));
+        assert h3.results.get(h3.results.size() - 1).startsWith("p2 success A conversation started");
+        // Cancel stops it
+        sk.onEvent("ks.voice.overlay", map("overlay", "hidden"));
+        sk.onEvent("settings.button", map("id", "previewFull", "run", "p3"));
+        sk.onEvent("settings.cancel", map("run", "p3", "reason", "canceled"));
+        assert sk.drawn() == null && !h3.overlays.containsKey(SkinController.KEY);
+        // Refresh on a preset picker publishes them again
+        h3.allChoices.clear();
+        sk.onEvent("settings.choices", map("key", "docked_preset", "run", "c1"));
+        assert h3.allChoices.containsKey("docked_preset") && h3.results.get(h3.results.size() - 1).equals("c1 success 4 presets.");
+        sk.stop();
         System.out.println("font passed");
     }
 }

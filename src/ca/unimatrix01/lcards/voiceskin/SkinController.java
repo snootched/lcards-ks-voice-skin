@@ -7,6 +7,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import me.jxl.kiosk.plugins.OverlaySpec;
 import me.jxl.kiosk.plugins.PluginHost;
 
@@ -41,6 +45,17 @@ final class SkinController {
     /** What it draws: null, "full" or "docked". */
     private String drawn;
     private boolean following;
+    /** The Preview buttons: the look playing ("full", "docked") or null, its run and start. */
+    private String preview;
+    private String previewRun;
+    private long previewAt;
+    private String previewPhase;
+    private ScheduledExecutorService ticker;
+    private ScheduledFuture<?> previewTick;
+    /** How long a preview plays, and its sample conversation. */
+    static long previewMs = 10_000; // shorter in the tests
+    static final String PREVIEW_COMMAND = "What is the warp core status?";
+    static final String PREVIEW_ANSWER = "Warp core output is steady at 98 percent. All decks report ready, and the next diagnostic runs at 0900 hours.";
 
     synchronized void start(PluginHost host) {
         this.host = host;
@@ -48,6 +63,7 @@ final class SkinController {
         palette.attach(host);
         speaker.attach(host);
         font.attach(host);
+        publishPresets();
         int current = ++generation;
         try {
             host.subscribe("voice.skin");
@@ -108,6 +124,9 @@ final class SkinController {
         // fonts_changed arrives on the palette link's lcards_event subscription
         if (("ks.ha.subscription." + PaletteLink.KEY).equals(event)) font.onLcardsEvent(payload);
         if (palette.onEvent(event, payload) || speaker.onEvent(event, payload) || font.onEvent(event, payload)) return;
+        if (settingsEvent(event, payload)) return;
+        // A real conversation takes the screen from a preview
+        if (preview != null && "ks.voice.overlay".equals(event) && !"hidden".equals(payload.get("overlay"))) endPreview("A conversation started, so the preview stopped.", "success");
         switch (event) {
             case "ks.voice.skin":
                 selected = Boolean.TRUE.equals(payload.get("selected"));
@@ -171,18 +190,145 @@ final class SkinController {
         state.changed();
     }
 
+    // ---------- the settings page: preset pickers and Preview ----------
+
+    /** The preset pickers' choices, with a second line each. Local: no Home Assistant traffic. */
+    private void publishPresets() {
+        try {
+            host.setSettingChoices("full_preset", Presets.choices(Presets.FULL));
+            host.setSettingChoices("docked_preset", Presets.choices(Presets.DOCKED));
+        } catch (UnsupportedOperationException olderHost) {
+            // Older Kiosk Satellite: the setting shows the saved name as text.
+        }
+    }
+
+    /** Preview buttons, Refresh on a preset picker, Cancel on a preview. */
+    private boolean settingsEvent(String event, Map<String, Object> payload) {
+        Object run = payload.get("run");
+        String r = run instanceof String ? (String) run : null;
+        if ("settings.button".equals(event)) {
+            Object id = payload.get("id");
+            if ("previewFull".equals(id) || "previewDocked".equals(id)) {
+                startPreview("previewFull".equals(id) ? "full" : "docked", r);
+                return true;
+            }
+        } else if ("settings.choices".equals(event)) {
+            Object key = payload.get("key");
+            if ("full_preset".equals(key) || "docked_preset".equals(key)) {
+                publishPresets();
+                report(r, "success", ("full_preset".equals(key) ? Presets.FULL : Presets.DOCKED).size() + " presets.");
+                return true;
+            }
+        } else if ("settings.cancel".equals(event) && preview != null && r != null && r.equals(previewRun)) {
+            previewRun = null;
+            endPreview(null, null);
+            return true;
+        }
+        return false;
+    }
+
+    private void report(String run, String result, String message) {
+        if (run == null || host == null) return;
+        try {
+            host.setupResult(run, result, message);
+        } catch (UnsupportedOperationException olderHost) {
+            // No runs on this Kiosk Satellite.
+        }
+    }
+
+    /** Play a sample conversation in one look with the current settings, about 10 seconds. */
+    private void startPreview(String look, String run) {
+        if (preview == null && drawn != null) {
+            report(run, "error", "A conversation is on screen. Try again when it ends.");
+            return;
+        }
+        if (preview != null) endPreview(null, null);
+        preview = look;
+        previewRun = run;
+        previewAt = System.currentTimeMillis();
+        previewPhase = null;
+        // the dashboard's colours and the chosen font, even while another skin is picked
+        // (the person pressed Preview, so Home Assistant traffic is expected)
+        if (!following) {
+            palette.setActive(true);
+            font.setActive(true);
+        }
+        state.command = "";
+        state.answer = "";
+        state.tools = Collections.emptyList();
+        show(look);
+        report(run, "running", "Playing the " + ("full".equals(look) ? "full screen" : "docked") + " look on this kiosk.");
+        if (ticker == null) {
+            ticker = Executors.newSingleThreadScheduledExecutor((Runnable rr) -> {
+                Thread t = new Thread(rr, "lcards-skin-preview");
+                t.setDaemon(true);
+                return t;
+            });
+        }
+        int current = generation;
+        previewTick = ticker.scheduleAtFixedRate(() -> {
+            synchronized (SkinController.this) {
+                if (current == generation) previewStep();
+            }
+        }, 0, 33, TimeUnit.MILLISECONDS);
+    }
+
+    /** One frame of the preview: listening, processing, then the answer, with a moving level. */
+    private void previewStep() {
+        if (preview == null) return;
+        long t = System.currentTimeMillis() - previewAt;
+        String phase = t < previewMs / 4 ? "listening" : t < previewMs * 45 / 100 ? "processing" : t < previewMs ? "responding" : null;
+        if (phase == null) {
+            endPreview("Done.", "success");
+            return;
+        }
+        double wave = Math.abs(Math.sin(t / 110.0)) * (0.55 + 0.45 * Math.abs(Math.sin(t / 470.0)));
+        state.level = "processing".equals(phase) ? 0 : (float) (0.15 + 0.75 * wave);
+        if (phase.equals(previewPhase)) return;
+        previewPhase = phase;
+        state.voiceState = phase;
+        if (!"listening".equals(phase)) state.command = PREVIEW_COMMAND;
+        if ("responding".equals(phase)) state.answer = PREVIEW_ANSWER;
+        state.changed();
+    }
+
+    /** End the preview: back to what a real conversation would show (usually nothing). */
+    private void endPreview(String message, String result) {
+        if (previewTick != null) previewTick.cancel(false);
+        previewTick = null;
+        String run = previewRun;
+        preview = previewRun = previewPhase = null;
+        if (!following) {
+            palette.setActive(false);
+            font.setActive(false);
+        }
+        state.reset();
+        drawn = null;
+        if (host != null) host.hideOverlay(KEY);
+        report(run, result, message);
+        if (host != null) update();
+    }
+
+    private void show(String look) {
+        drawn = look;
+        if ("full".equals(look)) {
+            host.showOverlay(KEY, animated(OverlaySpec.fullScreen().onTop(true).touchable(false).closeOnBack(false), OverlaySpec.FADE, 300), new SkinFactory(state, false));
+        } else {
+            host.showOverlay(KEY, animated(OverlaySpec.at(OverlaySpec.BOTTOM).inset(DOCK_INSET).onTop(true).touchable(false).closeOnBack(false), OverlaySpec.SLIDE, 250), new SkinFactory(state, true));
+        }
+    }
+
     /** Shows the skin while it is picked and the overlay is up, in the look that matches it. */
     private void update() {
+        if (preview != null) return; // the preview has the screen until it ends
         String want = selected && ("full".equals(overlay) || "docked".equals(overlay)) ? overlay : null;
         if (want == null ? drawn == null : want.equals(drawn)) return;
         drawn = want;
         if (want == null) {
             host.hideOverlay(KEY);
             state.level = 0;
-        } else if ("full".equals(want)) {
-            host.showOverlay(KEY, animated(OverlaySpec.fullScreen().onTop(true).touchable(false).closeOnBack(false), OverlaySpec.FADE, 300), new SkinFactory(state, false));
         } else {
-            host.showOverlay(KEY, animated(OverlaySpec.at(OverlaySpec.BOTTOM).inset(DOCK_INSET).onTop(true).touchable(false).closeOnBack(false), OverlaySpec.SLIDE, 250), new SkinFactory(state, true));
+            show(want);
         }
     }
 
@@ -199,6 +345,11 @@ final class SkinController {
         palette.stop();
         speaker.stop();
         font.stop();
+        if (previewTick != null) previewTick.cancel(false);
+        if (ticker != null) ticker.shutdownNow();
+        ticker = null;
+        previewTick = null;
+        preview = previewRun = previewPhase = null;
         host = null;
         generation++;
         selected = skinHeard = stateHeard = appearanceHeard = following = false;

@@ -308,7 +308,10 @@ final class Kit {
         int blocksC = n0 > 14 ? (int) Math.ceil((n0 + 1) / 13f) : 1;
         int n = n0 - (blocksC - 1), perC = (int) Math.ceil(n / (float) blocksC);
         float cw = w / n0;
-        int most = Math.max(2, (int) Math.floor((cw - 6) / (size * 0.5f)));
+        // Digits as wide as the font draws them (a wide font from LCARdS, such as Michroma,
+        // would otherwise run the columns together); each group is also fitted to its column.
+        float digit = Math.max(size * 0.35f, measure("0", size, 400));
+        int most = Math.max(2, (int) Math.floor((cw - 6) / digit));
         for (int r = 0, rr = 0; r < rows; r++) {
             if (blocksR > 1 && r % (perR + 1) == perR) continue;
             if (blocksR > 1 && r / (perR + 1) >= blocksR) break;
@@ -316,7 +319,7 @@ final class Kit {
             for (int k = 0; k < n; k++) {
                 int slotK = k + k / perC;
                 int len = Math.min(most, 2 + (int) Math.floor(hash(k * 7 + 3) * 3 + hash(r * 13 + k) * 2));
-                text(c, digits(r, k, len), x + (slotK + 1) * cw - 4, y + (r + 1) * lh, size, col, RIGHT);
+                text(c, digits(r, k, len), x + (slotK + 1) * cw - 4, y + (r + 1) * lh, size, col, RIGHT, 400, cw - 6);
             }
             rr++;
         }
