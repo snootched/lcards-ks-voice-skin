@@ -106,6 +106,21 @@ public final class FontLinkTest {
         assert applied[0] == null : "Antonio";
         assert Arrays.stream(Objects.requireNonNull(fonts.list())).noneMatch(n -> n.endsWith(".partial"));
 
+        // An Error from Android loading the font (an OutOfMemoryError on a large file) is
+        // caught on the font thread: Antonio, and the thread lives on for the next font
+        FontLink.Loader real = link.loader;
+        link.loader = (file) -> { throw new OutOfMemoryError("test: a huge font"); };
+        applied = null;
+        link.configure("lcards_michroma");
+        host.answer("getDashboardState", true, map("homeAssistantUrl", "http://ha.local:8123"), null);
+        await(() -> applied != null);
+        assert applied[0] == null : "Antonio after an Error";
+        link.loader = real;
+        applied = null;
+        link.configure("lcards_user_mono");
+        host.answer("getDashboardState", true, map("homeAssistantUrl", "http://ha.local:8123"), null);
+        await(() -> applied != null && applied[0] != null);
+
         // A font LCARdS no longer has, and Antonio picked: Antonio, without asking Home Assistant
         applied = null;
         link.configure("lcards_user_gone");
