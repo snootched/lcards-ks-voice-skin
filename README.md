@@ -37,8 +37,8 @@ Once it's installed, pick **LCARdS Voice Skin** in **Voice Satellite > Appearanc
 
 Want to see the looks before setting up a kiosk? Play with every preset and setting right in your browser, with a conversation running:
 
-- **[Voice Skin Preview](https://lcards.unimatrix01.ca/dev/configuration/kiosk-satellite/voice-skin-preview):** every preset, part and colour, live, plus the list of settings to copy into Kiosk Satellite.
-- **[Voice Skin docs](https://lcards.unimatrix01.ca/dev/configuration/kiosk-satellite/voice-skin):** what each setting does, the colour link to your dashboard, and the Kiosk Satellite settings that change the skin too.
+- **[Voice Skin Preview](https://lcards.unimatrix01.ca/configuration/kiosk-satellite/voice-skin-preview):** every preset, part and colour, live, plus the list of settings to copy into Kiosk Satellite.
+- **[Voice Skin docs](https://lcards.unimatrix01.ca/configuration/kiosk-satellite/voice-skin):** what each setting does, the colour link to your dashboard, and the Kiosk Satellite settings that change the skin too.
 
 ## Settings
 
