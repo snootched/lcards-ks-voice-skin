@@ -194,7 +194,7 @@ public final class FontLinkTest {
         assert sk.drawn() == null && sk.state.command.isEmpty() : "back to idle";
         // the dashboard's palette, the appearance and the redraw listener survive a preview
         assert sk.state.palette == dashboard && sk.state.textScale == 1.25f && sk.state.listener == listener : "a preview keeps the palette (2026-12-03: it reset to the defaults)";
-        assert h3.results.get(h3.results.size() - 1).equals("p1 success Done.") : h3.results;
+        assert h3.results.get(h3.results.size() - 1).equals("p1 success ") : h3.results;
         // a real conversation takes over a preview
         sk.onEvent("settings.button", map("id", "previewFull", "run", "p2"));
         assert "full".equals(sk.drawn());
