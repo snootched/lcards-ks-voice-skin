@@ -29,6 +29,17 @@ final class Turn {
     float sc = 1;
     /** Backdrop opacity for the full look. */
     float bg = 0.86f;
+    /** Who is talking, empty when nobody known or not shown. */
+    String speaker = "";
+    /** Ground Control's colour for the speaker; 0 to use the Speaker colour role. */
+    int speakerColor;
+    /** The frame has no command place, so the state module names the speaker. */
+    boolean nameOnState;
+
+    /** The colour to draw the speaker's name in. */
+    int speakerColour(Palette p) {
+        return speakerColor != 0 ? speakerColor : p.speaker;
+    }
 
     void push(float level) {
         if (histLen < hist.length) {

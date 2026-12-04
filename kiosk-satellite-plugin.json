@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "lcards-voice-skin",
   "name": "LCARdS Voice Skin",
-  "version": "2026.12.0-dev.1",
+  "version": "2026.12.0",
   "apiVersion": 1,
   "minAndroidSdk": 24,
-  "minAppVersion": "2026.11.14",
+  "minAppVersion": "2026.12.1",
   "entryClass": "ca.unimatrix01.lcards.voiceskin.LcardsVoiceSkinPlugin",
   "description": "An LCARS voice skin in the LCARdS style: pick a preset for the full screen and docked looks, then change any part of it. Early development build.",
   "author": "snootched",
@@ -17,24 +17,43 @@
     "voice.text",
     "ha"
   ],
+  "icon": "icon.png",
   "voiceSkinThumbnail": "voice-skin.png",
+  "groups": [
+    {
+      "title": "Full screen"
+    },
+    {
+      "title": "Docked"
+    },
+    {
+      "title": "Font"
+    },
+    {
+      "title": "Colours"
+    },
+    {
+      "title": "Who is talking"
+    }
+  ],
   "settings": [
     {
       "key": "full_preset",
-      "type": "select",
+      "type": "string",
       "title": "Preset",
       "default": "Comm wave",
-      "options": [
-        "Comm wave",
-        "Crystal lattice",
-        "Briefing",
-        "Helix",
-        "Vital scan",
-        "Matrix scan",
-        "Console"
-      ],
       "group": "Full screen",
-      "description": "The full screen layout: a frame with a style in each of its places. The settings below change one part of it."
+      "description": "The full screen look: a frame with a style in each of its places. Picard presets follow the newer LCARS screens, Classic ones the TNG era. Press Preview below to see it on this kiosk.",
+      "choices": "plugin",
+      "emptyText": "Comm wave. The presets appear once the plugin has run."
+    },
+    {
+      "key": "full_custom",
+      "type": "boolean",
+      "title": "Change parts of the preset",
+      "default": false,
+      "group": "Full screen",
+      "description": "Shows the settings for each part of the full screen look (frame, voice level, state, command, answer, tools). Off: the preset as it is."
     },
     {
       "key": "full_frame",
@@ -49,7 +68,11 @@
         "Classic frame"
       ],
       "group": "Full screen",
-      "description": "The structure round the conversation. Another frame than the preset's starts from that frame's own styles."
+      "description": "The structure round the conversation. Another frame than the preset's starts from that frame's own styles.",
+      "visibleWhen": {
+        "key": "full_custom",
+        "equals": true
+      }
     },
     {
       "key": "full_level",
@@ -68,7 +91,11 @@
         "Fill block"
       ],
       "group": "Full screen",
-      "description": "How the voice level is drawn (on the scan display, the band under the header)."
+      "description": "How the voice level is drawn (on the scan display, the band under the header).",
+      "visibleWhen": {
+        "key": "full_custom",
+        "equals": true
+      }
     },
     {
       "key": "full_scope",
@@ -88,7 +115,11 @@
         "Fill block"
       ],
       "group": "Full screen",
-      "description": "The scan display's second level, above the conversation. Other frames have no scope."
+      "description": "The scan display's second level, above the conversation. Other frames have no scope.",
+      "visibleWhen": {
+        "key": "full_custom",
+        "equals": true
+      }
     },
     {
       "key": "full_state",
@@ -103,7 +134,11 @@
         "Pill"
       ],
       "group": "Full screen",
-      "description": "How the assistant's state shows: listening, processing, responding."
+      "description": "How the assistant's state shows: listening, processing, responding.",
+      "visibleWhen": {
+        "key": "full_custom",
+        "equals": true
+      }
     },
     {
       "key": "full_command",
@@ -117,7 +152,11 @@
         "Label and command"
       ],
       "group": "Full screen",
-      "description": "How what you said is shown."
+      "description": "How what you said is shown.",
+      "visibleWhen": {
+        "key": "full_custom",
+        "equals": true
+      }
     },
     {
       "key": "full_answer",
@@ -131,7 +170,11 @@
         "Ticker"
       ],
       "group": "Full screen",
-      "description": "How the answer is shown."
+      "description": "How the answer is shown.",
+      "visibleWhen": {
+        "key": "full_custom",
+        "equals": true
+      }
     },
     {
       "key": "full_tools",
@@ -146,7 +189,11 @@
         "Dot row"
       ],
       "group": "Full screen",
-      "description": "The tools the assistant ran. Shown on larger screens; the scan display and classic frame have no tools place."
+      "description": "The tools the assistant ran. Shown on larger screens; the scan display and classic frame have no tools place.",
+      "visibleWhen": {
+        "key": "full_custom",
+        "equals": true
+      }
     },
     {
       "key": "numbers",
@@ -160,23 +207,27 @@
       "key": "title",
       "type": "string",
       "title": "Title",
-      "default": "VOICE INTERFACE",
+      "default": "LCARS ACCESS",
       "group": "Full screen",
       "description": "The title in the frame's header, in capitals."
     },
     {
       "key": "docked_preset",
-      "type": "select",
+      "type": "string",
       "title": "Preset",
       "default": "Header bar",
-      "options": [
-        "Header bar",
-        "Bracket bar",
-        "Pill bar",
-        "Strip"
-      ],
       "group": "Docked",
-      "description": "The docked bar at the bottom of the screen. The settings below change one part of it."
+      "description": "The docked look: a frame with a style in each of its places. Picard presets follow the newer LCARS screens, Classic ones the TNG era. Press Preview below to see it on this kiosk.",
+      "choices": "plugin",
+      "emptyText": "Header bar. The presets appear once the plugin has run."
+    },
+    {
+      "key": "docked_custom",
+      "type": "boolean",
+      "title": "Change parts of the preset",
+      "default": false,
+      "group": "Docked",
+      "description": "Shows the settings for each part of the docked bar (frame, voice level, state, answer). Off: the preset as it is."
     },
     {
       "key": "docked_frame",
@@ -191,7 +242,11 @@
         "Strip"
       ],
       "group": "Docked",
-      "description": "The bar's shape. Another frame than the preset's starts from that frame's own styles."
+      "description": "The bar's shape. Another frame than the preset's starts from that frame's own styles.",
+      "visibleWhen": {
+        "key": "docked_custom",
+        "equals": true
+      }
     },
     {
       "key": "docked_level",
@@ -210,7 +265,11 @@
         "Fill block"
       ],
       "group": "Docked",
-      "description": "How the voice level is drawn."
+      "description": "How the voice level is drawn.",
+      "visibleWhen": {
+        "key": "docked_custom",
+        "equals": true
+      }
     },
     {
       "key": "docked_state",
@@ -225,7 +284,11 @@
         "Pill"
       ],
       "group": "Docked",
-      "description": "How the assistant's state shows."
+      "description": "How the assistant's state shows.",
+      "visibleWhen": {
+        "key": "docked_custom",
+        "equals": true
+      }
     },
     {
       "key": "docked_answer",
@@ -239,7 +302,41 @@
         "Ticker"
       ],
       "group": "Docked",
-      "description": "How the answer is shown."
+      "description": "How the answer is shown.",
+      "visibleWhen": {
+        "key": "docked_custom",
+        "equals": true
+      }
+    },
+    {
+      "key": "speaker_show",
+      "type": "boolean",
+      "title": "Show who is talking",
+      "default": true,
+      "group": "Who is talking",
+      "description": "Puts the name of the person talking with the command, as Kiosk Satellite's own overlay does. Needs Kiosk Satellite Ground Control with Voice Match. The name is in Ground Control's colour for the person when Kiosk Satellite gives one, otherwise in the Who is talking colour."
+    },
+    {
+      "key": "speaker_sensor",
+      "type": "entity",
+      "title": "Speaker sensor",
+      "default": "",
+      "group": "Who is talking",
+      "description": "The kiosk's Speaker sensor, which Voice Match fills with the name of the person talking. Leave it empty for sensor.<kiosk name>_speaker, the usual id.",
+      "visibleWhen": {
+        "key": "speaker_show",
+        "equals": true
+      }
+    },
+    {
+      "key": "font",
+      "type": "string",
+      "title": "Font",
+      "default": "",
+      "choices": "plugin",
+      "group": "Font",
+      "emptyText": "Antonio, built in. Refresh to list the fonts in LCARdS Config > Fonts.",
+      "description": "The font the skin draws with: Antonio (built in), or one of the fonts in LCARdS Config > Fonts in Home Assistant, yours included. Only TTF and OTF fonts work here. The font's files are downloaded once and kept on the kiosk; its size from the Fonts tab applies."
     },
     {
       "key": "lcards_device",
@@ -568,6 +665,54 @@
         "key": "color_speak",
         "equals": "Custom"
       }
+    },
+    {
+      "key": "color_speaker",
+      "type": "select",
+      "title": "Who is talking",
+      "default": "From dashboard",
+      "options": [
+        "From dashboard",
+        "Frame",
+        "Frame 2",
+        "Inactive",
+        "Accent",
+        "Readings",
+        "Readings 2",
+        "Text",
+        "Alert",
+        "Custom"
+      ],
+      "group": "Colours",
+      "description": "The name of the person talking, when Ground Control's colour for them isn't known. From dashboard is the Accent colour. From dashboard follows the dashboard's theme and alert mode; another name takes that dashboard colour; Custom is a fixed colour."
+    },
+    {
+      "key": "color_speaker_custom",
+      "type": "color",
+      "title": "Who is talking: custom colour",
+      "default": "#FFB399",
+      "group": "Colours",
+      "description": "The fixed colour used when Who is talking is Custom.",
+      "visibleWhen": {
+        "key": "color_speaker",
+        "equals": "Custom"
+      }
+    }
+  ],
+  "buttons": [
+    {
+      "id": "previewFull",
+      "title": "Preview the full screen look",
+      "label": "Preview",
+      "group": "Full screen",
+      "description": "Plays a short sample conversation on this kiosk with these settings, about 10 seconds."
+    },
+    {
+      "id": "previewDocked",
+      "title": "Preview the docked look",
+      "label": "Preview",
+      "group": "Docked",
+      "description": "Plays a short sample conversation on this kiosk with these settings, about 10 seconds."
     }
   ]
 }

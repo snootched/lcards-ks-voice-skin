@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+// The appearance fields (background, textScale, reactive) are declared as in Hovi by Ponderosa
+// (dlarkinsponderosa/hovi-voice-skin, Apache-2.0).
 package ca.unimatrix01.lcards.voiceskin;
 
 /**
@@ -22,6 +24,10 @@ final class SkinState {
     volatile Float background;
     volatile float textScale = 1;
     volatile boolean reactive = true;
+    /** Who is talking (Ground Control Voice Match), empty when nobody known; see SpeakerLink. */
+    volatile String speaker = "";
+    /** Ground Control's colour for the speaker, or null to use the Speaker colour role. */
+    volatile Integer speakerColor;
     /** The plugin settings (look, presets, slots). */
     volatile SkinConfig config = SkinConfig.DEFAULT;
     /** The colours drawn now. */
@@ -36,6 +42,20 @@ final class SkinState {
         if (current != null) current.run();
     }
 
+    /**
+     * Just the conversation: what a turn (or a preview) puts on screen. The palette, the
+     * Kiosk Satellite appearance, the listener and the log stay.
+     */
+    void clearTurn() {
+        voiceState = "idle";
+        level = 0;
+        command = answer = "";
+        tools = java.util.Collections.emptyList();
+        announcement = false;
+        streaming = null;
+    }
+
+    /** Everything, when the plugin stops. */
     void reset() {
         voiceState = "idle";
         level = 0;
@@ -47,6 +67,8 @@ final class SkinState {
         background = null;
         textScale = 1;
         reactive = true;
+        speaker = "";
+        speakerColor = null;
         palette = Palette.DEFAULT;
         listener = null;
         log = null;

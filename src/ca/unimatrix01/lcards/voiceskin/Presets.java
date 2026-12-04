@@ -49,5 +49,40 @@ final class Presets {
         docked(new Preset("strip", "Strip", "strip", "state", "pair", "answer", "fade", "level", "block"));
     }
 
+    /**
+     * The preset pickers' second lines: the look and what the preset draws (the captions of
+     * the LCARdS docs' preset pictures). By name.
+     */
+    static final Map<String, String[]> ABOUT = new LinkedHashMap<>();
+
+    static {
+        ABOUT.put("Comm wave", new String[] {"Picard", "A moving comb of bars along the top, the answer below"});
+        ABOUT.put("Crystal lattice", new String[] {"Picard", "A fine spectrum with ring markers along the top"});
+        ABOUT.put("Briefing", new String[] {"Picard", "A bracket frame with a ladder level and the question on a light bar"});
+        ABOUT.put("Helix", new String[] {"Picard", "A bracket frame with a turning double helix"});
+        ABOUT.put("Vital scan", new String[] {"Classic", "Number cascades, a coloured band and a scope with a voice comb"});
+        ABOUT.put("Matrix scan", new String[] {"Classic", "A scope showing a matrix scan with brackets"});
+        ABOUT.put("Console", new String[] {"Classic", "An elbow frame with phase blocks and a segmented meter"});
+        ABOUT.put("Header bar", new String[] {"Picard", "A black bar with the state and a segmented meter above the answer"});
+        ABOUT.put("Bracket bar", new String[] {"Picard", "A bar with a bracket and a ladder, the state and the answer"});
+        ABOUT.put("Pill bar", new String[] {"Classic", "A pill-shaped bar with the state and the answer as a scrolling line"});
+        ABOUT.put("Strip", new String[] {"Classic", "A bar with rounded ends, the state as a word pair and the answer beside it"});
+    }
+
+    /** The choices for a preset picker (full_preset, docked_preset): grouped by look, with a second line. */
+    static java.util.List<Map<String, Object>> choices(Map<String, Preset> presets) {
+        java.util.List<Map<String, Object>> out = new java.util.ArrayList<>();
+        for (String name : presets.keySet()) {
+            String[] about = ABOUT.getOrDefault(name, new String[] {"", ""});
+            Map<String, Object> c = new LinkedHashMap<>();
+            c.put("id", name);
+            c.put("label", name);
+            c.put("group", about[0]);
+            c.put("detail", about[1]);
+            out.add(c);
+        }
+        return out;
+    }
+
     private Presets() {}
 }

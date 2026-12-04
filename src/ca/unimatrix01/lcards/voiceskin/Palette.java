@@ -21,12 +21,14 @@ final class Palette {
     final int alert;
     final int listen;
     final int speak;
+    /** The name of the person talking (emphasis unless a setting picks another). */
+    final int speaker;
 
     Palette(int structure, int structure2, int dark, int emphasis, int data, int data2, int text, int alert) {
-        this(structure, structure2, dark, emphasis, data, data2, text, alert, data, data2);
+        this(structure, structure2, dark, emphasis, data, data2, text, alert, data, data2, emphasis);
     }
 
-    Palette(int structure, int structure2, int dark, int emphasis, int data, int data2, int text, int alert, int listen, int speak) {
+    Palette(int structure, int structure2, int dark, int emphasis, int data, int data2, int text, int alert, int listen, int speak, int speaker) {
         this.structure = structure;
         this.structure2 = structure2;
         this.dark = dark;
@@ -37,11 +39,12 @@ final class Palette {
         this.alert = alert;
         this.listen = listen;
         this.speak = speak;
+        this.speaker = speaker;
     }
 
-    /** The roles in setting order (SkinConfig.COLOURS), then listen and speak. */
+    /** The roles in setting order (SkinConfig.COLOURS): the eight roles, listen, speak and speaker. */
     int[] values() {
-        return new int[] {structure, structure2, dark, emphasis, data, data2, text, alert, listen, speak};
+        return new int[] {structure, structure2, dark, emphasis, data, data2, text, alert, listen, speak, speaker};
     }
 
     @Override public boolean equals(Object o) {
@@ -49,7 +52,7 @@ final class Palette {
         Palette p = (Palette) o;
         return structure == p.structure && structure2 == p.structure2 && dark == p.dark && emphasis == p.emphasis
             && data == p.data && data2 == p.data2 && text == p.text && alert == p.alert
-            && listen == p.listen && speak == p.speak;
+            && listen == p.listen && speak == p.speak && speaker == p.speaker;
     }
 
     @Override public int hashCode() {
