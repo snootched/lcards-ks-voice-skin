@@ -34,3 +34,5 @@ subprocess.run([sys.executable, str(root / 'tools/test_plugin_manifest.py')], ch
 subprocess.run([sys.executable, str(root / "tools/test_plugin_assets.py")], check=True)
 
 subprocess.run([sys.executable, str(root / "tools/test_community_plugins.py")], check=True)
+
+subprocess.run([sys.executable, str(root / "tools/test_release_notes.py")], check=True)
