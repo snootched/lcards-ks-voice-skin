@@ -8,7 +8,7 @@ name: Release
 #           stable release, so this is what the marketplace installs. Version YYYY.MM.SEQ.
 #
 # The version comes from kiosk-satellite-plugin.json, the single source of truth. The
-# tag is v<version>. The directory only accepts release files uploaded by GitHub
+# tag is the version itself, without a v (as LCARdS tags). The directory only accepts release files uploaded by GitHub
 # Actions, so never attach files by hand.
 
 on:
@@ -49,7 +49,7 @@ jobs:
           else:
               raise SystemExit(f'Release from main or dev, not {branch}')
           print(f'version={version}')
-          print(f'tag=v{version}')
+          print(f'tag={version}')
           print(f'prerelease={prerelease}')
           PY
 
