@@ -42,6 +42,20 @@ final class SkinState {
         if (current != null) current.run();
     }
 
+    /**
+     * Just the conversation: what a turn (or a preview) puts on screen. The palette, the
+     * Kiosk Satellite appearance, the listener and the log stay.
+     */
+    void clearTurn() {
+        voiceState = "idle";
+        level = 0;
+        command = answer = "";
+        tools = java.util.Collections.emptyList();
+        announcement = false;
+        streaming = null;
+    }
+
+    /** Everything, when the plugin stops. */
     void reset() {
         voiceState = "idle";
         level = 0;

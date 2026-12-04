@@ -163,6 +163,11 @@ public final class FontLinkTest {
         sk.start(h3);
         assert h3.allChoices.get("full_preset").size() == Presets.FULL.size();
         assert "Picard".equals(h3.allChoices.get("full_preset").get(0).get("group")) && !String.valueOf(h3.allChoices.get("docked_preset").get(0).get("detail")).isEmpty();
+        Palette dashboard = new Palette(0xFF112233, 0xFF223344, 0xFF334455, 0xFF445566, 0xFF556677, 0xFF667788, 0xFF778899, 0xFF8899AA);
+        sk.state.palette = dashboard;
+        sk.state.textScale = 1.25f;
+        Runnable listener = () -> {};
+        sk.state.listener = listener;
         sk.onEvent("settings.button", map("id", "previewDocked", "run", "p1"));
         assert h3.overlays.containsKey(SkinController.KEY) && "docked".equals(sk.drawn());
         assert h3.results.get(h3.results.size() - 1).startsWith("p1 running");
@@ -172,6 +177,8 @@ public final class FontLinkTest {
         await(() -> "responding".equals(sk.state.voiceState) && !sk.state.answer.isEmpty());
         await(() -> !h3.overlays.containsKey(SkinController.KEY));
         assert sk.drawn() == null && sk.state.command.isEmpty() : "back to idle";
+        // the dashboard's palette, the appearance and the redraw listener survive a preview
+        assert sk.state.palette == dashboard && sk.state.textScale == 1.25f && sk.state.listener == listener : "a preview keeps the palette (2026-12-03: it reset to the defaults)";
         assert h3.results.get(h3.results.size() - 1).equals("p1 success Done.") : h3.results;
         // a real conversation takes over a preview
         sk.onEvent("settings.button", map("id", "previewFull", "run", "p2"));

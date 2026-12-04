@@ -253,9 +253,7 @@ final class SkinController {
             palette.setActive(true);
             font.setActive(true);
         }
-        state.command = "";
-        state.answer = "";
-        state.tools = Collections.emptyList();
+        state.clearTurn();
         show(look);
         report(run, "running", "Playing the " + ("full".equals(look) ? "full screen" : "docked") + " look on this kiosk.");
         if (ticker == null) {
@@ -302,7 +300,9 @@ final class SkinController {
             palette.setActive(false);
             font.setActive(false);
         }
-        state.reset();
+        // only the sample conversation goes: the palette, appearance and listener stay
+        state.clearTurn();
+        state.changed();
         drawn = null;
         if (host != null) host.hideOverlay(KEY);
         report(run, result, message);
