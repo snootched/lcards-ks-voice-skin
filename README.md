@@ -1,13 +1,16 @@
 # LCARdS Voice Skin
 
-An LCARS screen for your [Kiosk Satellite](https://kiosksatellite.com) voice assistant, from the [LCARdS](https://github.com/snootched/LCARdS) project. It shows what you said, the answer, the assistant's state and a live voice level, in the colours of your LCARdS dashboard.
+**Turn your Kiosk Satellite voice assistant into an LCARS computer screen.**
+<br>Talk to it, and you get the full treatment: your question, the answer, a live voice level and the assistant's state, all framed in classic or Picard-era LCARS. It's part of the [LCARdS](https://github.com/snootched/LCARdS) project, so it picks up your dashboard's colours and fonts too.
 
 ![The LCARdS Voice Skin answering, Comm wave preset: an LCARS frame with a moving voice level along the top, the state RESPONDING, the question and the answer below](docs/voice-skin.png)
 
-- **Presets for both looks:** full screen (Comm wave, Crystal lattice, Briefing, Helix, Vital scan, Matrix scan, Console) and docked (Header bar, Bracket bar, Pill bar, Strip). Change any part of a preset, and press **Preview** to see it on the kiosk.
-- **Your dashboard's colours:** with LCARdS on the same kiosk, the skin follows the dashboard's theme and alert mode, so a red alert turns the voice screen red too.
-- **Your fonts:** Antonio is built in; any TTF or OTF font from LCARdS Config > Fonts can be used instead.
-- **Who is talking:** with Kiosk Satellite Ground Control's Voice Match, the name of the person talking.
+## What you get
+
+- **Eleven presets** for the full screen and docked looks, from Picard-style comm waves to classic consoles. Mix and match their parts if you want something of your own, and hit **Preview** to see it on the kiosk right away.
+- **Your dashboard's colours:** with LCARdS on the same kiosk, the skin matches your theme and follows the alert mode. Red alert on the dashboard means red alert on the voice screen too.
+- **Your fonts:** Antonio is built in, or use any TTF or OTF font you've added in LCARdS Config > Fonts.
+- **Who's talking:** with Kiosk Satellite Ground Control's Voice Match, it shows the name of the person speaking.
 
 ## Installation
 
@@ -25,31 +28,33 @@ Or search for `LCARdS Voice Skin` in **Settings > Plugin Manager > Browse plugin
 2. Choose **Add plugin**, paste `https://github.com/snootched/lcards-ks-voice-skin` and choose **Preview**.
 3. Review the plugin and choose **Trust and install**.
 
-Then pick **LCARdS Voice Skin** in **Voice Satellite > Appearance > Assistant 1 skin**.
+Once it's installed, pick **LCARdS Voice Skin** in **Voice Satellite > Appearance > Assistant 1 skin**, choose a preset, and say the wake word.
 
 ## Settings
 
-| Group | Settings |
-|---|---|
-| Full screen | Preset; **Change parts of the preset** (frame, voice level, scope, state, command, answer, tools); number decoration; title; **Preview** |
-| Docked | Preset; **Change parts of the preset** (frame, voice level, state, answer); **Preview** |
-| Font | Antonio (built in) or a font from LCARdS Config > Fonts |
-| Colours | LCARdS device name; each colour from the dashboard, another dashboard colour or a custom colour |
-| Who is talking | Show who is talking; the Speaker sensor |
+Everything lives on the plugin's settings page, grouped so you only see what you need:
 
-The [LCARdS docs](https://lcards.unimatrix01.ca/dev/configuration/kiosk-satellite/voice-skin) describe every setting, and the [Voice Skin Preview](https://lcards.unimatrix01.ca/dev/configuration/kiosk-satellite/voice-skin-preview) draws each preset in the browser.
+| Group | What's there |
+|---|---|
+| Full screen | Preset, **Change parts of the preset** (frame, voice level, scope, state, command, answer, tools), number decoration, title, **Preview** |
+| Docked | Preset, **Change parts of the preset** (frame, voice level, state, answer), **Preview** |
+| Font | Antonio (built in) or one of your LCARdS fonts |
+| Colours | The LCARdS device name, and each colour from the dashboard, another dashboard colour or one of your own |
+| Who is talking | Show who is talking, and the Speaker sensor |
+
+Want to try looks before setting up a kiosk? The [Voice Skin Preview](https://lcards.unimatrix01.ca/dev/configuration/kiosk-satellite/voice-skin-preview) draws every preset in your browser, and the [docs](https://lcards.unimatrix01.ca/dev/configuration/kiosk-satellite/voice-skin) cover each setting.
 
 ## Requirements
 
-- Kiosk Satellite 2026.11.14 or later; 2026.12.1 or later for a font other than Antonio.
-- A Home Assistant Assist pipeline with speech to text and text to speech.
-- For the dashboard's colours and your fonts: [LCARdS](https://github.com/snootched/LCARdS) 2026.12 or later in Home Assistant. Without it the skin uses Antonio and the LCARdS default colours.
+- Kiosk Satellite 2026.11.14 or newer (2026.12.1 or newer to use a font other than Antonio).
+- A Home Assistant Assist pipeline with speech to text and text to speech. Any pipeline works; the skin just draws the conversation.
+- [LCARdS](https://github.com/snootched/LCARdS) 2026.12 or newer in Home Assistant for your dashboard's colours and fonts. Without it, you get Antonio and the LCARdS default colours.
 
-**Colours not following the dashboard?** The skin finds the dashboard's colours by the kiosk's name. If the LCARdS device name differs, use **Use kiosk name** in LCARdS Config > Users & Devices on that kiosk, or enter the LCARdS name in **LCARdS device name**.
+**Colours not matching your dashboard?** The skin finds your dashboard's colours by the kiosk's name. If your LCARdS device has a different name, press **Use kiosk name** in LCARdS Config > Users & Devices on that kiosk, or type the LCARdS name into **LCARdS device name**.
 
 ## Your data
 
-The skin talks only to your own Home Assistant, through Kiosk Satellite's connection: it reads the dashboard's colours and the font list from LCARdS, the Speaker sensor, and downloads the font you pick from Home Assistant into the plugin's storage on the kiosk. It sends nothing anywhere else.
+The skin only talks to your own Home Assistant, through Kiosk Satellite's connection. It reads your dashboard's colours and font list from LCARdS and the Speaker sensor, and downloads the font you pick into the plugin's storage on the kiosk. Nothing goes anywhere else.
 
 ## License
 
