@@ -36,7 +36,7 @@ public final class SkinConfigTest {
         SkinConfig c = SkinConfig.DEFAULT;
         assert c.frameKey(false).equals("deck") && c.frameKey(true).equals("header");
         assert module(c, false, "wave").equals("comb") && module(c, false, "state").equals("pair");
-        assert c.decor && c.title.equals("VOICE INTERFACE");
+        assert c.decor && c.title.equals("LCARS ACCESS");
 
         // A preset sets every slot of its frame.
         c = SkinConfig.from(map("full_preset", "Matrix scan"));

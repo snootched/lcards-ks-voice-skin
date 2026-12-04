@@ -207,7 +207,7 @@
       "key": "title",
       "type": "string",
       "title": "Title",
-      "default": "VOICE INTERFACE",
+      "default": "LCARS ACCESS",
       "group": "Full screen",
       "description": "The title in the frame's header, in capitals."
     },

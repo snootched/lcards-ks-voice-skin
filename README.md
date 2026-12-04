@@ -2,7 +2,7 @@
 
 An LCARS screen for your [Kiosk Satellite](https://kiosksatellite.com) voice assistant, from the [LCARdS](https://github.com/snootched/LCARdS) project. It shows what you said, the answer, the assistant's state and a live voice level, in the colours of your LCARdS dashboard.
 
-![The Comm wave preset](assets/voice-skin.png)
+![The LCARdS Voice Skin answering, Comm wave preset: an LCARS frame with a moving voice level along the top, the state RESPONDING, the question and the answer below](docs/voice-skin.png)
 
 - **Presets for both looks:** full screen (Comm wave, Crystal lattice, Briefing, Helix, Vital scan, Matrix scan, Console) and docked (Header bar, Bracket bar, Pill bar, Strip). Change any part of a preset, and press **Preview** to see it on the kiosk.
 - **Your dashboard's colours:** with LCARdS on the same kiosk, the skin follows the dashboard's theme and alert mode, so a red alert turns the voice screen red too.

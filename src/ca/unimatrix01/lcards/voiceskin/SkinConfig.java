@@ -18,7 +18,7 @@ import java.util.Map;
 final class SkinConfig {
     static final String FROM_PRESET = "From preset";
     static final String HIDDEN = "Hidden";
-    static final String DEFAULT_TITLE = "VOICE INTERFACE";
+    static final String DEFAULT_TITLE = "LCARS ACCESS";
     static final String FROM_DASHBOARD = "From dashboard";
     static final String CUSTOM = "Custom";
 
