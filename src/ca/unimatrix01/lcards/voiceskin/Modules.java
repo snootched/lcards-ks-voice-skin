@@ -288,7 +288,7 @@ final class Modules {
             if (b.h > b.w * 0.6f && sideSize < side * 0.75f) {
                 float bar = Math.min(10, b.h * 0.15f), size = Math.min(b.h * 0.5f, b.w / per);
                 Kit.rect(c, b.x, b.y, b.w, bar, col);
-                Kit.text(c, w, b.x, b.y + bar + 6 + size * 0.8f, size, col, Kit.LEFT);
+                Kit.text(c, w, b.x, b.y + bar + 6 + size * 0.8f, size, col, Kit.LEFT, 400, Kit.FREE); // sized by measuring the font
                 return;
             }
             float q = Math.min(sideSize * 0.72f, b.h * 0.5f), gap = Math.max(6, q * 0.4f), y = b.y + (b.h + sideSize * 0.7f) / 2;
@@ -317,7 +317,7 @@ final class Modules {
             int fit = Math.max(1, (int) Math.floor(b.h / step)), from = Math.max(0, lines.size() - fit);
             for (int i = 0; from + i < lines.size(); i++) {
                 Kit.alpha = lines.size() > fit ? Math.min(1, 0.3f + 0.7f * (i / (float) Math.max(1, fit - 2))) : 1;
-                Kit.text(c, lines.get(from + i), b.x, b.y + (i + 1) * step - size * 0.22f, size, p.text, Kit.LEFT);
+                Kit.text(c, lines.get(from + i), b.x, b.y + (i + 1) * step - size * 0.22f, size, p.text, Kit.LEFT, 400, Kit.FREE);
             }
             Kit.alpha = 1;
         });
@@ -328,7 +328,7 @@ final class Modules {
             List<String> lines = Kit.wrap(s.ans, b.w, size, 400);
             int fit = Math.max(1, (int) Math.floor((b.h - foot) / step)), pages = Math.max(1, (int) Math.ceil(lines.size() / (float) fit));
             int page = s.streaming ? pages - 1 : (int) Math.floor(s.t / 5) % pages;
-            for (int i = 0; i < fit && page * fit + i < lines.size(); i++) Kit.text(c, lines.get(page * fit + i), b.x, b.y + (i + 1) * step - size * 0.22f, size, p.text, Kit.LEFT);
+            for (int i = 0; i < fit && page * fit + i < lines.size(); i++) Kit.text(c, lines.get(page * fit + i), b.x, b.y + (i + 1) * step - size * 0.22f, size, p.text, Kit.LEFT, 400, Kit.FREE);
             if (pages > 1) {
                 float y = b.y + b.h - 6;
                 Kit.line(c, b.x, y - 14, b.x + b.w, y - 14, p.structure2, 1.5f);
@@ -344,7 +344,7 @@ final class Modules {
             c.clipRect(b.x, b.y, b.x + b.w, b.y + b.h);
             float x = b.x;
             if (w > b.w) x = s.streaming ? b.x + b.w - w : b.x - ((s.t * 70) % (w + b.w * 0.5f)) + b.w * 0.25f;
-            Kit.text(c, s.ans, x, y, size, p.text, Kit.LEFT);
+            Kit.text(c, s.ans, x, y, size, p.text, Kit.LEFT, 400, Kit.FREE);
             if (w > b.w) for (int i = 0; i < 6; i++) { Kit.alpha = 1 - i / 6f; Kit.rect(c, b.x + i * 5, b.y, 5, b.h, Kit.BLACK); }
             Kit.alpha = 1;
             c.restore();
@@ -390,7 +390,7 @@ final class Modules {
             }
             List<String> lines = Kit.wrap(s.cmd.toUpperCase(), b.w - 22 - name, size, 400);
             int fit = Math.max(1, (int) Math.floor(b.h / (size * 1.2f)));
-            for (int i = 0; i < Math.min(fit, lines.size()); i++) Kit.text(c, lines.get(i), b.x + 18 + name, b.y + size * (1 + i * 1.2f), size, p.emphasis, Kit.LEFT);
+            for (int i = 0; i < Math.min(fit, lines.size()); i++) Kit.text(c, lines.get(i), b.x + 18 + name, b.y + size * (1 + i * 1.2f), size, p.emphasis, Kit.LEFT, 400, Kit.FREE);
         });
         // A label over the command, as in the word-pair state
         add(COMMAND, "pair", "Label and command", (c, b, s, p) -> {
@@ -405,7 +405,7 @@ final class Modules {
             for (int i = 0; i < Math.min(fit, lines.size()); i++) {
                 String l = lines.get(i);
                 if (i == fit - 1 && lines.size() > fit) l = l.replaceAll("\\s*\\S+$", "") + " …";
-                Kit.text(c, l, b.x + 12, b.y + size * 0.8f + (i + 1) * size * 1.1f, size, p.structure, Kit.LEFT);
+                Kit.text(c, l, b.x + 12, b.y + size * 0.8f + (i + 1) * size * 1.1f, size, p.structure, Kit.LEFT, 400, Kit.FREE);
             }
         });
 

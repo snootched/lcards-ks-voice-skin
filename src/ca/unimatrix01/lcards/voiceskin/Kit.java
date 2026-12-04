@@ -26,6 +26,15 @@ final class Kit {
     static volatile Typeface medium = Typeface.DEFAULT_BOLD;
     /** The font's size from the LCARdS Fonts tab (size_adjust), 1 for Antonio. */
     static volatile float fontScale = 1;
+    /**
+     * Antonio, the font the layouts were drawn for (set once the bundled font loads). Text
+     * without a width of its own is never drawn wider than Antonio would draw it, so a
+     * wider font from LCARdS (Michroma) shrinks to fit the label, number or code's place.
+     */
+    static volatile Typeface designRegular, designMedium;
+    /** maxW for text already laid out for the current font (wrapped lines, a ticker): no cap. */
+    static final float FREE = -1;
+    private static final Paint DESIGN = new Paint(Paint.ANTI_ALIAS_FLAG);
     static float alpha = 1;
 
     private static final Paint FILL = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -211,13 +220,25 @@ final class Kit {
         return font(size, weight).measureText(s);
     }
 
-    /** Text with its baseline at y; shrinks to maxW when wider (maxW 0: no limit). */
+    /**
+     * Text with its baseline at y. It shrinks to maxW when wider; with maxW 0 to the width
+     * Antonio would take (the space the layout was drawn for); with {@link #FREE} it isn't
+     * limited (text already laid out for the current font).
+     */
     static void text(Canvas c, String s, float x, float y, float size, int col, int align, int weight, float maxW) {
         if (s == null || s.isEmpty() || size <= 0) return;
         Paint p = font(size, weight);
         if (maxW > 0) {
             float w = p.measureText(s);
-            if (w > maxW) p.setTextSize(size * maxW / w);
+            if (w > maxW) p.setTextSize(p.getTextSize() * maxW / w);
+        } else if (maxW == 0) {
+            Typeface design = weight >= 500 ? designMedium : designRegular;
+            if (design != null && design != p.getTypeface()) {
+                DESIGN.setTypeface(design);
+                DESIGN.setTextSize(size);
+                float room = DESIGN.measureText(s), w = p.measureText(s);
+                if (room > 0 && w > room) p.setTextSize(p.getTextSize() * room / w);
+            }
         }
         p.setColor(withAlpha(col));
         p.setTextAlign(align == RIGHT ? Paint.Align.RIGHT : align == CENTER ? Paint.Align.CENTER : Paint.Align.LEFT);
@@ -230,7 +251,9 @@ final class Kit {
 
     /** The font size whose capital letters are capH tall (a title as tall as the bar beside it). */
     static float capSize(float capH, int weight) {
-        font(100, weight).getTextBounds("H", 0, 1, BOUNDS);
+        // "HO": round letters rise above a flat one in some fonts (Michroma), and a title
+        // flush with the screen's edge would lose their tops
+        font(100, weight).getTextBounds("HO", 0, 2, BOUNDS);
         return BOUNDS.height() > 0 ? capH * 100 / BOUNDS.height() : capH * 1.3f;
     }
 

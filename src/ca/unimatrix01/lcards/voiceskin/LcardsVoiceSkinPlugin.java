@@ -18,6 +18,8 @@ public final class LcardsVoiceSkinPlugin implements KioskPlugin {
         loadFont(host);
         // The Font setting's LCARdS font replaces Antonio; null typefaces bring Antonio back.
         Typeface antonio = Kit.regular, antonioMedium = Kit.medium;
+        Kit.designRegular = antonio;
+        Kit.designMedium = antonioMedium;
         skin.font.loader = (file) -> Typeface.createFromFile(file);
         skin.font.sink = (regular, medium, scale) -> {
             Kit.regular = regular instanceof Typeface ? (Typeface) regular : antonio;
