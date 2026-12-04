@@ -1,7 +1,10 @@
 # LCARdS Voice Skin
 
-**Turn your Kiosk Satellite voice assistant into an LCARS computer screen.**
-<br>Talk to it, and you get the full treatment: your question, the answer, a live voice level and the assistant's state, all framed in classic or Picard-era LCARS. It's part of the [LCARdS](https://github.com/snootched/LCARdS) project, so it picks up your dashboard's colours and fonts too.
+**Enter the final frontier with the  interactive [LCARdS](https://github.com/snootched/LCARdS) voice interface for your Kiosk Satellite voice assistant.**
+
+While active, you get the full treatment: your question, the answer, a live voice level and the assistant's state, all framed in classic or Picard-era LCARS.
+
+Since it's part of the [LCARdS](https://github.com/snootched/LCARdS) project, you get tight integration with your dashboard's theme: colours, fonts and responsive alert modes you have come to expect.
 
 ![The LCARdS Voice Skin answering, Comm wave preset: an LCARS frame with a moving voice level along the top, the state RESPONDING, the question and the answer below](docs/voice-skin.png)
 
@@ -30,6 +33,13 @@ Or search for `LCARdS Voice Skin` in **Settings > Plugin Manager > Browse plugin
 
 Once it's installed, pick **LCARdS Voice Skin** in **Voice Satellite > Appearance > Assistant 1 skin**, choose a preset, and say the wake word.
 
+## Try it first
+
+Want to see the looks before setting up a kiosk? Play with every preset and setting right in your browser, with a conversation running:
+
+- **[Voice Skin Preview](https://lcards.unimatrix01.ca/dev/configuration/kiosk-satellite/voice-skin-preview):** every preset, part and colour, live, plus the list of settings to copy into Kiosk Satellite.
+- **[Voice Skin docs](https://lcards.unimatrix01.ca/dev/configuration/kiosk-satellite/voice-skin):** what each setting does, the colour link to your dashboard, and the Kiosk Satellite settings that change the skin too.
+
 ## Settings
 
 Everything lives on the plugin's settings page, grouped so you only see what you need:
@@ -42,11 +52,9 @@ Everything lives on the plugin's settings page, grouped so you only see what you
 | Colours | The LCARdS device name, and each colour from the dashboard, another dashboard colour or one of your own |
 | Who is talking | Show who is talking, and the Speaker sensor |
 
-Want to try looks before setting up a kiosk? The [Voice Skin Preview](https://lcards.unimatrix01.ca/dev/configuration/kiosk-satellite/voice-skin-preview) draws every preset in your browser, and the [docs](https://lcards.unimatrix01.ca/dev/configuration/kiosk-satellite/voice-skin) cover each setting.
-
 ## Requirements
 
-- Kiosk Satellite 2026.11.14 or newer (2026.12.1 or newer to use a font other than Antonio).
+- Kiosk Satellite 2026.12.1 or newer.
 - A Home Assistant Assist pipeline with speech to text and text to speech. Any pipeline works; the skin just draws the conversation.
 - [LCARdS](https://github.com/snootched/LCARdS) 2026.12 or newer in Home Assistant for your dashboard's colours and fonts. Without it, you get Antonio and the LCARdS default colours.
 

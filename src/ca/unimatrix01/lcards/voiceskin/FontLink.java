@@ -253,7 +253,7 @@ final class FontLink {
             }
             return dir;
         } catch (UnsupportedOperationException olderHost) {
-            log("Plugin storage needs Kiosk Satellite 2026.12.1 or later: Antonio");
+            log("Plugin storage is unavailable: Antonio");
             return null;
         }
     }

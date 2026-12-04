@@ -5,7 +5,7 @@
   "version": "2026.12.0-dev.4",
   "apiVersion": 1,
   "minAndroidSdk": 24,
-  "minAppVersion": "2026.11.14",
+  "minAppVersion": "2026.12.1",
   "entryClass": "ca.unimatrix01.lcards.voiceskin.LcardsVoiceSkinPlugin",
   "description": "An LCARS voice skin in the LCARdS style: pick a preset for the full screen and docked looks, then change any part of it. Early development build.",
   "author": "snootched",
