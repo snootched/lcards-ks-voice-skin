@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "lcards-voice-skin",
   "name": "LCARdS Voice Skin",
-  "version": "2026.12.0-dev.2",
+  "version": "2026.12.0-dev.3",
   "apiVersion": 1,
   "minAndroidSdk": 24,
   "minAppVersion": "2026.11.14",
@@ -260,6 +260,16 @@
         "key": "speaker_show",
         "equals": true
       }
+    },
+    {
+      "key": "font",
+      "type": "string",
+      "title": "Font",
+      "default": "",
+      "choices": "plugin",
+      "group": "Font",
+      "emptyText": "Antonio, built in. Refresh to list the fonts in LCARdS Config > Fonts.",
+      "description": "The font the skin draws with: Antonio (built in), or one of the fonts in LCARdS Config > Fonts in Home Assistant, yours included. Only TTF and OTF fonts work here. The font's files are downloaded once and kept on the kiosk; its size from the Fonts tab applies."
     },
     {
       "key": "lcards_device",

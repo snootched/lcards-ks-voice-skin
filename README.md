@@ -7,6 +7,7 @@ An LCARS voice assistant screen for [Kiosk Satellite](https://kiosksatellite.com
 - **Presets for both looks:** full screen (Comm wave, Crystal lattice, Briefing, Helix, Vital scan, Matrix scan, Console) and docked (Header bar, Bracket bar, Pill bar, Strip). Every part of a preset can be changed on its own.
 - **Your dashboard's colours:** with LCARdS on the same kiosk, the skin follows the dashboard's theme and alert mode, so a red alert turns the voice screen red too. Each colour can also be set by hand.
 - **Drawn natively,** with the Antonio font bundled, so it works with no network fonts.
+- **Your fonts:** the **Font** setting lists the fonts in LCARdS Config > Fonts (TTF or OTF), yours included; the chosen font downloads once and stays on the kiosk.
 
 > Early development: settings may still change between releases.
 
@@ -14,6 +15,7 @@ An LCARS voice assistant screen for [Kiosk Satellite](https://kiosksatellite.com
 
 - Kiosk Satellite 2026.11.14 or later.
 - For the dashboard's colours: [LCARdS](https://github.com/snootched/LCARdS) 2026.12 or later, on a dashboard that the kiosk shows. Without it the skin uses the LCARdS default colours.
+- For another font than Antonio: LCARdS 2026.12 or later and Kiosk Satellite 2026.12.1 or later (plugin storage).
 - A Home Assistant Assist pipeline with speech to text and text to speech. The skin only draws the conversation; any pipeline works.
 
 ## Installing
@@ -47,6 +49,6 @@ The Android SDK needs `platforms;android-35` and `build-tools;35.0.0`.
 
 ## License
 
-Apache-2.0 (`LICENSE`). Started from the Kiosk Satellite Hello World plugin template (Apache-2.0); `sdk/` holds the Kiosk Satellite plugin interfaces from it. The skin controller and its test follow the template's `VoiceSkinDemo` and `OverlayDemo` examples. The font loading, the overlay transition helper and a few state fields follow [Hovi](https://github.com/dlarkinsponderosa/hovi-voice-skin) by Ponderosa (Apache-2.0); none of Hovi's artwork is used. The bundled Antonio font is under the SIL Open Font License (`assets/fonts/OFL.txt`).
+Apache-2.0 (`LICENSE`). Started from the Kiosk Satellite Hello World plugin template (Apache-2.0); `sdk/` holds the Kiosk Satellite plugin interfaces from it. The skin controller and its test follow the template's `VoiceSkinDemo` and `OverlayDemo` examples. The font download into plugin storage follows the template's `StorageDemo`. The font loading, the overlay transition helper and a few state fields follow [Hovi](https://github.com/dlarkinsponderosa/hovi-voice-skin) by Ponderosa (Apache-2.0); none of Hovi's artwork is used. The bundled Antonio font is under the SIL Open Font License (`assets/fonts/OFL.txt`).
 
 This project is a non-commercial fan production. Star Trek and all related marks, logos, and characters are solely owned by CBS Studios Inc. This fan production is not endorsed by, sponsored by, nor affiliated with CBS, Paramount Pictures, or any other Star Trek franchise.

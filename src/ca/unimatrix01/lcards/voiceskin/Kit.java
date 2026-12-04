@@ -21,8 +21,11 @@ import java.util.Map;
  */
 final class Kit {
     static final int BLACK = Color.BLACK;
-    static Typeface regular = Typeface.DEFAULT;
-    static Typeface medium = Typeface.DEFAULT_BOLD;
+    // Swapped from the font thread when the Font setting picks an LCARdS font (FontLink).
+    static volatile Typeface regular = Typeface.DEFAULT;
+    static volatile Typeface medium = Typeface.DEFAULT_BOLD;
+    /** The font's size from the LCARdS Fonts tab (size_adjust), 1 for Antonio. */
+    static volatile float fontScale = 1;
     static float alpha = 1;
 
     private static final Paint FILL = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -200,7 +203,7 @@ final class Kit {
 
     static Paint font(float size, int weight) {
         TEXT.setTypeface(weight >= 500 ? medium : regular);
-        TEXT.setTextSize(size);
+        TEXT.setTextSize(size * fontScale);
         return TEXT;
     }
 

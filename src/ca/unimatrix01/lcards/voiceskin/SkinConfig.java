@@ -60,6 +60,8 @@ final class SkinConfig {
     final boolean speakerShow;
     /** The Speaker sensor's entity id; empty: sensor.<kiosk name>_speaker. */
     final String speakerSensor;
+    /** The Font setting: an LCARdS font key, or empty / "antonio" for the built-in Antonio. */
+    final String font;
     /** Per COLOURS entry: -1 from the dashboard, 0..7 a dashboard role, or CUSTOM_SOURCE with the colour in custom[]. */
     final int[] colourSource = new int[COLOURS.length];
     final int[] custom = new int[COLOURS.length];
@@ -82,6 +84,8 @@ final class SkinConfig {
         speakerShow = !Boolean.FALSE.equals(settings.get("speaker_show"));
         Object ss = settings.get("speaker_sensor");
         speakerSensor = ss instanceof String ? ((String) ss).trim() : "";
+        Object f = settings.get("font");
+        font = f instanceof String ? ((String) f).trim() : "";
         for (int i = 0; i < COLOURS.length; i++) {
             colourSource[i] = -1;
             Object v = settings.get(COLOURS[i][0]);

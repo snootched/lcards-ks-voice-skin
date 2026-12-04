@@ -16,6 +16,14 @@ public final class LcardsVoiceSkinPlugin implements KioskPlugin {
 
     @Override public void start(PluginHost host, Map<String, Object> settings) {
         loadFont(host);
+        // The Font setting's LCARdS font replaces Antonio; null typefaces bring Antonio back.
+        Typeface antonio = Kit.regular, antonioMedium = Kit.medium;
+        skin.font.loader = (file) -> Typeface.createFromFile(file);
+        skin.font.sink = (regular, medium, scale) -> {
+            Kit.regular = regular instanceof Typeface ? (Typeface) regular : antonio;
+            Kit.medium = medium instanceof Typeface ? (Typeface) medium : antonioMedium;
+            Kit.fontScale = scale;
+        };
         skin.configure(SkinConfig.from(settings));
         skin.start(host);
     }

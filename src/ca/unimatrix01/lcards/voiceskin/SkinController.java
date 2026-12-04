@@ -29,6 +29,7 @@ final class SkinController {
     final SkinState state = new SkinState();
     final PaletteLink palette = new PaletteLink(state);
     final SpeakerLink speaker = new SpeakerLink(state);
+    final FontLink font = new FontLink(state);
     private PluginHost host;
     private int generation;
     private boolean selected;
@@ -46,6 +47,7 @@ final class SkinController {
         state.log = host::log;
         palette.attach(host);
         speaker.attach(host);
+        font.attach(host);
         int current = ++generation;
         try {
             host.subscribe("voice.skin");
@@ -74,6 +76,7 @@ final class SkinController {
         following = selected;
         palette.setActive(following);
         speaker.setActive(following);
+        font.setActive(following);
         int current = generation;
         for (String event : EVENTS) {
             try {
@@ -102,7 +105,9 @@ final class SkinController {
 
     synchronized void onEvent(String event, Map<String, Object> payload) {
         if (host == null) return;
-        if (palette.onEvent(event, payload) || speaker.onEvent(event, payload)) return;
+        // fonts_changed arrives on the palette link's lcards_event subscription
+        if (("ks.ha.subscription." + PaletteLink.KEY).equals(event)) font.onLcardsEvent(payload);
+        if (palette.onEvent(event, payload) || speaker.onEvent(event, payload) || font.onEvent(event, payload)) return;
         switch (event) {
             case "ks.voice.skin":
                 selected = Boolean.TRUE.equals(payload.get("selected"));
@@ -141,6 +146,7 @@ final class SkinController {
         state.config = config;
         palette.configure(config.lcardsDevice);
         speaker.configure(config.speakerShow, config.speakerSensor);
+        font.configure(config.font);
         state.changed();
     }
 
@@ -192,6 +198,7 @@ final class SkinController {
     synchronized void stop() {
         palette.stop();
         speaker.stop();
+        font.stop();
         host = null;
         generation++;
         selected = skinHeard = stateHeard = appearanceHeard = following = false;

@@ -8,7 +8,7 @@ import me.jxl.kiosk.plugins.OverlaySpec;
 import me.jxl.kiosk.plugins.PluginHost;
 
 public final class SkinControllerTest {
-    static final class Host implements PluginHost {
+    static class Host implements PluginHost {
         final Set<String> subscriptions = new HashSet<>();
         final Map<String, CommandCallback> reads = new HashMap<>();
         final Map<String, OverlaySpec> overlays = new HashMap<>();
@@ -33,7 +33,13 @@ public final class SkinControllerTest {
         final List<CommandCallback> haResults = new ArrayList<>();
         final Map<String, Map<String, Object>> haSubs = new HashMap<>();
         final List<CommandCallback> subResults = new ArrayList<>();
-        public synchronized void haCall(Map<String, Object> message, CommandCallback callback) { haCalls.add(message); haResults.add(callback); }
+        /** lcards/fonts/* calls (the Font setting, FontLinkTest), kept apart from the palette's. */
+        final List<Map<String, Object>> fontCalls = new ArrayList<>();
+        final List<CommandCallback> fontResults = new ArrayList<>();
+        public synchronized void haCall(Map<String, Object> message, CommandCallback callback) {
+            if (String.valueOf(message.get("type")).startsWith("lcards/fonts/")) { fontCalls.add(message); fontResults.add(callback); return; }
+            haCalls.add(message); haResults.add(callback);
+        }
         public synchronized void haSubscribe(String key, Map<String, Object> message, CommandCallback callback) { haSubs.put(key, message); subResults.add(callback); }
         public void haUnsubscribe(String key) { haSubs.remove(key); }
     }
