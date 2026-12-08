@@ -64,8 +64,17 @@ Everything lives on the plugin's settings page, grouped so you only see what you
 
 The skin only talks to your own Home Assistant, through Kiosk Satellite's connection. It reads your dashboard's colours and font list from LCARdS and the Speaker sensor, and downloads the font you pick into the plugin's storage on the kiosk. Nothing goes anywhere else.
 
+## Credits and thanks
+
+- **[Kiosk Satellite](https://github.com/jxlarrea/kiosk-satellite)** by jxlarrea: the skin is built from its [plugin template and SDK](https://github.com/jxlarrea/kiosk-satellite-plugins) (Apache-2.0).
+- **[Hovi](https://github.com/dlarkinsponderosa/hovi-voice-skin)** by Ponderosa (Apache-2.0): the font loading, the overlay transition and a few settings follow its code. None of Hovi's artwork is used.
+- **[Antonio](https://github.com/googlefonts/antonioFont)** by The Antonio Project Authors, the built-in font (SIL Open Font License, `assets/fonts/OFL.txt`).
+- **[LCARdS](https://github.com/snootched/lcards)** (MIT): the LCARS look and the colours and fonts it reads at run time.
+
+What each one covers, and the files, are in [NOTICE](NOTICE); the plugin package carries it as `assets/NOTICE.txt`.
+
 ## License
 
-Apache-2.0 (`LICENSE`). Built from the Kiosk Satellite Hello World plugin template (Apache-2.0); a few pieces follow [Hovi](https://github.com/dlarkinsponderosa/hovi-voice-skin) by Ponderosa (Apache-2.0), with none of its artwork. The bundled Antonio font is under the SIL Open Font License (`assets/fonts/OFL.txt`). Development notes: [CONTRIBUTING.md](CONTRIBUTING.md).
+Apache-2.0 (`LICENSE`). Development notes: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 This project is a non-commercial fan production. Star Trek and all related marks, logos, and characters are solely owned by CBS Studios Inc. This fan production is not endorsed by, sponsored by, nor affiliated with CBS, Paramount Pictures, or any other Star Trek franchise.

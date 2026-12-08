@@ -1,3 +1,4 @@
+# From the Kiosk Satellite plugin template (jxlarrea/kiosk-satellite-plugins, Apache-2.0), unchanged (see NOTICE).
 """Check asset collection before the build writes a package."""
 import os
 import tempfile

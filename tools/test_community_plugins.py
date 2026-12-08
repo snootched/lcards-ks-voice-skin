@@ -1,3 +1,4 @@
+# From the Kiosk Satellite plugin template (jxlarrea/kiosk-satellite-plugins, Apache-2.0); modified for this plugin (see NOTICE).
 """Check the Community Plugins submission checks and index without the network."""
 import hashlib
 import io

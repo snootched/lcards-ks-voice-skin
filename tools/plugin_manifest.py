@@ -1,3 +1,4 @@
+# From the Kiosk Satellite plugin template (jxlarrea/kiosk-satellite-plugins, Apache-2.0), unchanged (see NOTICE).
 """Prepare identical package and release manifests without editing source files."""
 import json
 import re

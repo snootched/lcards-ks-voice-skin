@@ -1,3 +1,4 @@
+# From the Kiosk Satellite plugin template (jxlarrea/kiosk-satellite-plugins, Apache-2.0), unchanged (see NOTICE).
 """Collect safe package assets. Paths mirror the SDK package validator."""
 import re
 from pathlib import Path

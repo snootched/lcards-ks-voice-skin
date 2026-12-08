@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# From the Kiosk Satellite plugin template (jxlarrea/kiosk-satellite-plugins, Apache-2.0), unchanged (see NOTICE).
 """Verify that a Kiosk Satellite checkout vendors this exact SDK."""
 from pathlib import Path
 import sys
