@@ -1,3 +1,4 @@
+# From the Kiosk Satellite plugin template (jxlarrea/kiosk-satellite-plugins, Apache-2.0), unchanged (see NOTICE).
 """Select an installed Android platform without assuming integer directory names."""
 import re
 from pathlib import Path

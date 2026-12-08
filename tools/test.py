@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# From the Kiosk Satellite plugin template (jxlarrea/kiosk-satellite-plugins, Apache-2.0); modified for this plugin (see NOTICE).
 """Exercise the plugin against the SDK without a device."""
 import os
 import sys
@@ -36,3 +37,5 @@ subprocess.run([sys.executable, str(root / "tools/test_plugin_assets.py")], chec
 subprocess.run([sys.executable, str(root / "tools/test_community_plugins.py")], check=True)
 
 subprocess.run([sys.executable, str(root / "tools/test_release_notes.py")], check=True)
+
+subprocess.run([sys.executable, str(root / "tools/test_notice.py")], check=True)

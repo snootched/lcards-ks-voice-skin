@@ -1,3 +1,4 @@
+# From the Kiosk Satellite plugin template (jxlarrea/kiosk-satellite-plugins, Apache-2.0), unchanged (see NOTICE).
 """Check release overrides and preservation of the development manifest."""
 import json
 from pathlib import Path

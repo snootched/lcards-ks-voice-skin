@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# From the Kiosk Satellite plugin template (jxlarrea/kiosk-satellite-plugins, Apache-2.0); modified for this plugin (see NOTICE).
 """Build a plugin ZIP with the published SDK and the Android DEX compiler."""
 import argparse
 import hashlib
@@ -65,13 +66,15 @@ with tempfile.TemporaryDirectory(prefix='kiosk-plugin-') as temp:
         for file in sorted(dex.glob('*.dex')):
             add(archive, file.name, file.read_bytes())
     package = out / f"{manifest['id']}-{manifest['version']}.zip"
-    expanded = len(manifest_bytes) + jar.stat().st_size + (plugin / 'LICENSE').stat().st_size + sum(file.stat().st_size for _, file in assets)
+    expanded = len(manifest_bytes) + jar.stat().st_size + (plugin / 'LICENSE').stat().st_size + (plugin / 'NOTICE').stat().st_size + sum(file.stat().st_size for _, file in assets)
     if expanded > MAX_PACKAGE_BYTES:
         raise SystemExit('Expanded plugin exceeds 4 MB')
     with zipfile.ZipFile(package, 'w', zipfile.ZIP_DEFLATED) as archive:
         add(archive, 'kiosk-satellite-plugin.json', manifest_bytes)
         add(archive, 'plugin.jar', jar.read_bytes())
         add(archive, 'LICENSE', (plugin / 'LICENSE').read_bytes())
+        # Kiosk Satellite accepts only the manifest, plugin.jar, LICENSE and assets/ at the top.
+        add(archive, 'assets/NOTICE.txt', (plugin / 'NOTICE').read_bytes())
         for name, file in assets:
             add(archive, name, file.read_bytes())
     if package.stat().st_size > MAX_PACKAGE_BYTES:

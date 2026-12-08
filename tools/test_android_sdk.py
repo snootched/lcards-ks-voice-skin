@@ -1,3 +1,4 @@
+# From the Kiosk Satellite plugin template (jxlarrea/kiosk-satellite-plugins, Apache-2.0), unchanged (see NOTICE).
 """Regression coverage for platform names found on GitHub Actions runners."""
 from pathlib import Path
 import tempfile

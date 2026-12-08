@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# From the Kiosk Satellite plugin template (jxlarrea/kiosk-satellite-plugins, Apache-2.0); modified for this plugin (see NOTICE).
 """Check Community Plugins submissions and build the directory index.
 
 The checks follow the ones Kiosk Satellite runs when it previews and installs a
